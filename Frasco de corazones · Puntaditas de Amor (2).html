@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es" data-theme="light" style="color-scheme: light;"><head>
+<meta charset="utf-8">
+<title>Frasco de corazones · Puntaditas de Amor</title>
+<meta name="claude:search" content="Frasco de vidrio que se va llenando de corazones tejidos de colores, un contador visual de las donaciones recibidas por Puntaditas de Amor. Cualquiera puede ver el avance; solo la persona dueña puede agregar corazones y elegir su color. Similar a un termómetro de metas o un jar tracker.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff7f6;--ink:#4a2f35;--muted:#8a6b72;--card:#ffffff;--line:#f0d4d6;--glass:#fdeff0;--accent:#d85a7a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1518;--ink:#f6e3e6;--muted:#c4a2a9;--card:#2b1d21;--line:#47303a;--glass:#3a2830;--accent:#f08aa6}}
+:root[data-theme="dark"]{--bg:#1f1518;--ink:#f6e3e6;--muted:#c4a2a9;--card:#2b1d21;--line:#47303a;--glass:#3a2830;--accent:#f08aa6}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif;display:flex;justify-content:center}
+main{width:100%;max-width:980px;padding:24px 18px 40px;display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@media (min-width:820px){main{grid-template-columns:minmax(0,1fr) 360px;align-items:start}aside{position:sticky;top:16px}}
+.jar{text-align:center}
+aside{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:left;font-size:.95rem;line-height:1.5}
+aside h2{font-size:1.15rem;margin:0 0 8px;color:var(--accent)}
+aside h3{font-size:.98rem;margin:16px 0 6px}
+aside p{margin:0 0 8px}
+aside ul{margin:0 0 8px;padding-left:18px}
+aside .meta{color:var(--muted);font-size:.85rem}
+aside a.btn{display:block;text-align:center;text-decoration:none;margin:14px 0 6px}
+aside a{color:var(--accent)}
+aside a.btn{color:#fff}
+h1{font-size:1.5rem;margin:.2em 0 .1em}
+.sub{color:var(--muted);font-size:.95rem;margin:0 0 8px;font-style:italic}
+svg{width:100%;max-width:320px;height:auto}
+.count{font-size:2.6rem;font-weight:bold;color:var(--accent);line-height:1}
+.goal{color:var(--muted);margin:4px 0 14px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;max-width:320px;margin:0 auto 14px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.thanks{color:var(--muted);font-size:.95rem}
+#edit{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left}
+#edit h2{font-size:1rem;margin:0 0 10px}
+.sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.sw button{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw button.on{outline:3px solid var(--ink);outline-offset:2px}
+.sw input[type=color]{width:36px;height:36px;border:none;background:none;padding:0;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row input[type=number]{width:80px;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.btn{padding:10px 16px;border-radius:10px;border:none;background:var(--accent);color:#fff;font:inherit;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.fall{animation-name:drop;animation-timing-function:cubic-bezier(.45,0,.9,.6);animation-fill-mode:both}
+@keyframes drop{0%{transform:translateY(-360px)}72%{transform:translateY(0);animation-timing-function:ease-out}84%{transform:translateY(-7px)}100%{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){.fall{animation:none}}
+#msg{color:var(--muted);font-size:.85rem;margin-top:8px;min-height:1.2em}
+</style>
+<style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style></head>
+<body>
+<main>
+  <section class="jar">
+    <h1>Frasco de corazones</h1>
+    <p class="sub">Puntaditas de Amor · @puntaditas.de.amor.ccp</p>
+    <div id="app"></div>
+  </section>
+  <aside>
+    <h2>Sobre la campaña 💜</h2>
+    <p>Puntaditas de Amor es una iniciativa solidaria independiente nacida en Concepción. Acompañamos con pequeños recuerdos tejidos a mano a familias que viven una pérdida gestacional, perinatal o neonatal: corazones y tutitos hechos con cariño, para las cajitas de recuerdos del Hospital Regional de Concepción.</p>
+    <p>Nuestra primera entrega fue de 198 piezas (132 corazones y 66 cuadraditos) el 4 de noviembre de 2026. Ahora queremos reunir <b>200 corazones y tutitos</b> más.</p>
+    <h3>¿En qué usamos las donaciones?</h3>
+    <p>Meta: <b>$75.000</b>, principalmente para lana y relleno, y así organizar talleres de tejido solidario.</p>
+    <ul>
+      <li>17 ovillos de lana: $59.330</li>
+      <li>1 kg de relleno siliconado: $3.490</li>
+      <li>Reserva (despacho, comisiones y variaciones de precio): $12.180</li>
+    </ul>
+    <p class="meta">Es un presupuesto estimado y puede ajustarse. Publicaremos actualizaciones de fondos, compras y piezas entregadas.</p>
+    <h3>¿Cómo puedes colaborar?</h3>
+    <ul>
+      <li>Con una donación económica</li>
+      <li>Tejiendo y donando corazones o tutitos (suman al frasco)</li>
+      <li>Participando en futuras convocatorias de tejido</li>
+      <li>Compartiendo esta página</li>
+    </ul>
+    <a class="btn" href="https://www.solidarice.cl/d/8ef084?via=link&amp;de=panel" target="_blank" rel="noopener">Donar en Solidarice</a>
+    <p class="meta">Tu donación va directo a la cuenta de Mercado Pago de la iniciativa, sin comisión de Solidarice. La recaudación no es administrada por el hospital.</p>
+    <p class="meta">Instagram: <a href="https://www.instagram.com/puntaditas.de.amor.ccp" target="_blank" rel="noopener">@puntaditas.de.amor.ccp</a></p>
+  </aside>
+</main>
+<script type="application/json" id="state">{"hearts":["#f4a6b8","#f4a6b8","#f4a6b8","#f4a6b8","#ffffff","#ffffff","#ffffff","#ffffff","#ffffff","#ffffff","#ffffff"],"goal":200}</script>
+<script>
+(function(){
+var COLORS=["#f4a6b8","#e0405f","#c9a7e8","#9fd0f0","#a8e0c4","#fbe08a","#f8d3b0","#fff4ec"];
+var HEART="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z";
+var st={hearts:[],goal:200};
+try{st=JSON.parse(document.getElementById('state').textContent)}catch(e){}
+var sel=COLORS[0],isOwner=false,busy=false;
+var app=document.getElementById('app');
+
+function heartsSvg(){
+  var out='',cols=9,n=st.hearts.length,step=Math.min(0.04,3.2/Math.max(n,1));
+  for(var i=0;i<n;i++){
+    var r=Math.floor(i/cols),c=i%cols;
+    var x=36+c*20+(r%2?10:0)+Math.sin(i*12.9)*1.5;
+    var y=370-r*13.5+Math.cos(i*7.3)*1.5;
+    var rot=Math.sin(i*5.1)*16;
+    var d=(i*step).toFixed(2),dur=(0.85+((i*37)%10)/50).toFixed(2);
+    out+='<g class="fall" style="animation-delay:'+d+'s;animation-duration:'+dur+'s"><path d="'+HEART+'" fill="'+st.hearts[i]+'" stroke="rgba(0,0,0,.2)" stroke-width=".6" transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+') rotate('+rot.toFixed(0)+') scale(1.1) translate(-12 -12)"/></g>';
+  }
+  return out;
+}
+function render(){
+  var n=st.hearts.length,pct=Math.min(100,Math.round(n/st.goal*100));
+  var h='<svg viewBox="0 0 240 400" role="img" aria-label="Frasco con '+n+' corazones">'
+   +'<defs><clipPath id="cp"><path d="M45 52h150v40c0 0 25 10 25 40v235a25 25 0 0 1-25 25H45a25 25 0 0 1-25-25V132c0-30 25-40 25-40z"/></clipPath></defs>'
+   +'<path d="M45 52h150v40c0 0 25 10 25 40v235a25 25 0 0 1-25 25H45a25 25 0 0 1-25-25V132c0-30 25-40 25-40z" fill="var(--glass)"/>'
+   +'<g clip-path="url(#cp)">'+heartsSvg()+'</g>'
+   +'<path d="M45 52h150v40c0 0 25 10 25 40v235a25 25 0 0 1-25 25H45a25 25 0 0 1-25-25V132c0-30 25-40 25-40z" fill="none" stroke="var(--accent)" stroke-width="3" opacity=".55"/>'
+   +'<path d="M36 130v200" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/>'
+   +'<rect x="38" y="28" width="164" height="26" rx="8" fill="var(--accent)"/>'
+   +'<rect x="38" y="28" width="164" height="8" rx="4" fill="#fff" opacity=".25"/></svg>'
+   +'<div class="count">'+n+'</div><div class="goal">de '+st.goal+' corazones y cuadraditos</div>'
+   +'<div class="bar"><i style="width:'+pct+'%"></i></div>'
+   +'<div class="thanks">Gracias a cada persona que teje, dona y difunde ♥</div>';
+  if(isOwner){
+    h+='<div id="edit"><h2>Modo edición (solo tú lo ves)</h2><div class="sw" id="sw"></div>'
+     +'<div class="row"><input type="number" id="qty" min="1" max="100" value="1" aria-label="Cantidad">'
+     +'<button class="btn" id="add">Agregar</button><button class="btn alt" id="rm">Quitar último</button></div>'
+     +'<div id="msg"></div></div>';
+  }
+  app.innerHTML=h;
+  if(isOwner)wire();
+}
+function wire(){
+  var sw=document.getElementById('sw');
+  COLORS.forEach(function(c){
+    var b=document.createElement('button');b.style.background=c;b.setAttribute('aria-label','Color '+c);
+    if(c===sel)b.className='on';
+    b.onclick=function(){sel=c;paint()};sw.appendChild(b);
+  });
+  var ci=document.createElement('input');ci.type='color';ci.value=/^#[0-9a-f]{6}$/i.test(sel)?sel:'#f4a6b8';
+  ci.title='Otro color';ci.oninput=function(){sel=ci.value;paint(true)};sw.appendChild(ci);
+  function paint(skip){
+    if(!skip)[].forEach.call(sw.querySelectorAll('button'),function(b){b.className=(b.style.background&&rgb(b.style.background)===sel.toLowerCase())?'on':''});
+  }
+  paint();
+  document.getElementById('add').onclick=function(){
+    var q=Math.max(1,Math.min(100,parseInt(document.getElementById('qty').value)||1));
+    for(var i=0;i<q;i++)st.hearts.push(sel);
+    save();
+  };
+  document.getElementById('rm').onclick=function(){
+    var q=Math.max(1,Math.min(100,parseInt(document.getElementById('qty').value)||1));
+    st.hearts.splice(Math.max(0,st.hearts.length-q),q);
+    save();
+  };
+}
+function rgb(s){var m=s.match(/\d+/g);if(!m)return s;return '#'+m.slice(0,3).map(function(v){return ('0'+(+v).toString(16)).slice(-2)}).join('')}
+async function save(){
+  if(busy)return;busy=true;
+  var msg=document.getElementById('msg');if(msg)msg.textContent='Guardando…';
+  try{
+    var art=await claude.use("artifact");
+    if(!art){if(msg)msg.textContent='No se pudo guardar desde esta vista.';busy=false;return}
+    var c=document.documentElement.cloneNode(true);
+    c.querySelector('#app').innerHTML='';
+    c.querySelector('#state').textContent=JSON.stringify(st).replace(/</g,'\\u003c');
+    await art.publish('<!doctype html>\n'+c.outerHTML);
+  }catch(e){if(msg)msg.textContent='No se pudo guardar ('+((e&&e.code)||'error')+').';}
+  busy=false;
+}
+render();
+(async function(){
+  try{
+    var u=await claude.use("user");
+    if(u&&await u.isOwner()){isOwner=true;render()}
+  }catch(e){}
+})();
+})();
+</script>
+
+
+</body></html>
