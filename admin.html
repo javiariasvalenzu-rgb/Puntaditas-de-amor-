@@ -94,14 +94,66 @@ $('addExpense').onclick=async()=>{
 async function loadExpenses(){const {data,error}=await db.from('expenses').select('*').order('expense_date',{ascending:false}).limit(50);if(error)throw error;
  $('expenseList').innerHTML=table(['Fecha','Descripción','Monto'],data.map(x=>[x.expense_date,x.description,money(x.amount)]))}
 $('uploadPhoto').onclick=async()=>{
- const file=$('photoFile').files[0];if(!file){status('Selecciona una imagen.');return}
- if(file.size>5242880){status('La imagen supera los 5 MB.');return}
- const path=Date.now()+'-'+crypto.randomUUID()+'.'+file.name.split('.').pop().toLowerCase();
- const up=await db.storage.from(BUCKET).upload(path,file,{contentType:file.type,upsert:false});
- if(up.error){status('Error al subir: '+up.error.message);return}
- const {error}=await db.from('gallery').insert({title:$('photoTitle').value.trim()||file.name,image_path:path,is_published:$('photoPublish').checked});
- status(error?'La imagen se subió, pero no se pudo registrar: '+error.message:'Fotografía subida.');
- if(!error){$('photoTitle').value='';$('photoFile').value='';await loadGallery()}
+  const file=$('photoFile').files[0];
+  const placement=$('photoPlacement').value;
+  const title=$('photoTitle').value.trim();
+  const description=$('photoDescription').value.trim();
+
+  if(!file){status('Selecciona una imagen.');return}
+  if(file.size>5242880){status('La imagen supera los 5 MB.');return}
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
+    status('Formato no permitido. Usa JPG, PNG o WebP.');
+    return;
+  }
+
+  const path=Date.now()+'-'+crypto.randomUUID()+'.'+file.name.split('.').pop().toLowerCase();
+
+  const up=await db.storage.from(BUCKET).upload(path,file,{
+    contentType:file.type,
+    upsert:false
+  });
+
+  if(up.error){
+    status('Error al subir: '+up.error.message);
+    return;
+  }
+
+  const publish=$('photoPublish').checked;
+
+  // La portada solo puede tener una fotografía publicada.
+  if(placement==='hero' && publish){
+    const {error}=await db.from('gallery')
+      .update({is_published:false})
+      .eq('placement','hero')
+      .eq('is_published',true);
+
+    if(error){
+      status('La imagen se subió, pero no se pudo actualizar la portada: '+error.message);
+      return;
+    }
+  }
+
+  const {error}=await db.from('gallery').insert({
+    title:title||file.name,
+    description:description||null,
+    image_path:path,
+    placement,
+    is_published:publish
+  });
+
+  if(error){
+    status('La imagen se subió, pero no se pudo registrar: '+error.message);
+    return;
+  }
+
+  status('Fotografía registrada correctamente.');
+
+  $('photoTitle').value='';
+  $('photoDescription').value='';
+  $('photoFile').value='';
+  $('photoPublish').checked=false;
+
+  await loadGallery();
 };
 async function loadGallery(){const {data,error}=await db.from('gallery').select('*').order('created_at',{ascending:false}).limit(50);if(error)throw error;
  $('galleryList').innerHTML='<div class="grid">'+data.map(x=>`<article><img class="thumb" src="${safe(db.storage.from(BUCKET).getPublicUrl(x.image_path).data.publicUrl)}" alt=""><strong>${safe(x.title)}</strong><p>${x.is_published?'Publicada':'Privada'}</p><button class="btn alt" data-pub="${x.id}" data-value="${!x.is_published}">${x.is_published?'Ocultar':'Publicar'}</button></article>`).join('')+'</div>';
