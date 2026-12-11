@@ -7,7 +7,39 @@
 <section id="tab-inventory" class="tab card hidden"><h2>Registrar movimiento de inventario</h2><div class="grid"><div class="field"><label>Tipo de pieza</label><select id="pieceType"><option value="heart">Corazón</option><option value="tutito">Tutito</option></select></div><div class="field"><label>Color</label><select id="pieceColor"></select></div><div class="field"><label>Cantidad</label><input id="pieceQty" type="number" min="1" value="1"></div><div class="field"><label>Fecha</label><input id="pieceDate" type="date"></div></div><div class="field"><label>Observación (sin datos personales)</label><input id="pieceNotes" maxlength="200"></div><div class="actions"><button class="btn" id="addInventory">Registrar entrada</button></div><div id="inventoryList" class="tablewrap"></div></section>
 <section id="tab-donations" class="tab card hidden"><h2>Registrar donación</h2><div class="grid"><div class="field"><label>Tipo</label><select id="donType"><option value="money">Monetaria</option><option value="materials">Materiales</option></select></div><div class="field"><label>Monto (solo donación monetaria, CLP)</label><input id="donAmount" type="number" min="0"></div><div class="field"><label>Descripción</label><input id="donDesc" maxlength="180" placeholder="Ej. aporte para compra de lana"></div><div class="field"><label>Fecha</label><input id="donDate" type="date"></div></div><div class="field"><label>Origen opcional (no publicar nombres sin autorización)</label><input id="donSource" maxlength="100"></div><div class="actions"><button class="btn" id="addDonation">Guardar donación</button></div><div id="donationList" class="tablewrap"></div></section>
 <section id="tab-expenses" class="tab card hidden"><h2>Registrar gasto</h2><div class="grid"><div class="field"><label>Monto (CLP)</label><input id="expAmount" type="number" min="0"></div><div class="field"><label>Descripción</label><input id="expDesc" maxlength="180"></div><div class="field"><label>Fecha</label><input id="expDate" type="date"></div></div><div class="actions"><button class="btn" id="addExpense">Guardar gasto</button></div><div id="expenseList" class="tablewrap"></div></section>
-<section id="tab-gallery" class="tab card hidden"><h2>Galería de imágenes</h2><p class="muted">Sube fotografías autorizadas. Máximo 5 MB; JPG, PNG o WebP.</p><div class="grid"><div class="field"><label>Título</label><input id="photoTitle" maxlength="100"></div><div class="field"><label>Archivo</label><input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp"></div></div><label><input id="photoPublish" type="checkbox"> Publicar en galería</label><div class="actions"><button class="btn" id="uploadPhoto">Subir fotografía</button></div><div id="galleryList" class="tablewrap"></div></section>
+<section id="tab-gallery" class="tab card hidden">
+  <h2>Administrar fotografías</h2>
+  <p class="muted">Sube fotografías autorizadas y selecciona dónde aparecerán en la página pública. Máximo 5 MB; JPG, PNG o WebP.</p>
+
+  <div class="grid">
+    <div class="field">
+      <label for="photoTitle">Título</label>
+      <input id="photoTitle" maxlength="100" placeholder="Ej. Primera entrega de tejidos">
+    </div>
+    <div class="field">
+      <label for="photoPlacement">Ubicación en la página</label>
+      <select id="photoPlacement">
+        <option value="gallery">Galería general</option>
+        <option value="hero">Fotografía de portada</option>
+        <option value="impact">Nuestro impacto (campañas anteriores)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="photoDescription">Descripción</label>
+      <textarea id="photoDescription" maxlength="500" placeholder="Describe brevemente la fotografía o campaña."></textarea>
+    </div>
+    <div class="field">
+      <label for="photoFile">Archivo</label>
+      <input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp">
+    </div>
+  </div>
+
+  <label><input id="photoPublish" type="checkbox"> Publicar en la página</label>
+  <div class="actions">
+    <button class="btn" id="uploadPhoto">Subir fotografía</button>
+  </div>
+  <div id="galleryList" class="tablewrap"></div>
+</section>
 <section id="tab-volunteers" class="tab card hidden"><h2>Solicitudes de voluntariado</h2><p class="muted">Solo se muestran al equipo autorizado. Utiliza los datos únicamente para responder a la solicitud.</p><div id="volunteerList" class="tablewrap"></div></section><p id="appStatus" class="status" role="status"></p></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script>
 const cfg=window.PUNTADITAS_SUPABASE||{};const $=id=>document.getElementById(id);
