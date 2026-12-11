@@ -398,22 +398,37 @@ textarea{min-height:110px;resize:vertical}
       <div><strong>Explora</strong><div class="footer-links"><a href="#nosotros">Conócenos</a><a href="#campana">Campaña</a><a href="#impacto">Nuestro impacto</a><a href="#recursos">Recursos</a></div></div>
       <div><strong>Participa</strong><div class="footer-links"><a href="#colabora">Cómo colaborar</a><a href="#transparencia">Transparencia</a><a href="#contacto">Contacto</a><a href="https://www.instagram.com/puntaditas.de.amor.ccp" target="_blank" rel="noopener noreferrer">Instagram ↗</a></div></div>
     </div>
-    <div class="footer-bottom"><span>© <span id="year"></span> Puntaditas de Amor.</span><span>Hecho con cuidado, puntada a puntada.</span></div>
+    <div class="footer-bottom"><span>© <span id="year"></span> Puntaditas de Amor.</span><span>Hecho con cuidado, puntada a puntada. · <a href="admin.html">Acceso equipo</a></span></div>
   </div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <script>
 /* =========================================================
    CONFIGURACIÓN DE CAMPAÑA
    Actualiza estos valores cuando recibas nuevas piezas.
    No cambies la lógica que aparece más abajo.
    ========================================================= */
-const META_PIEZAS = 200;
-const CORAZONES = { rosa:8, rojo:0, lila:1, celeste:1, menta:0, amarillo:0, durazno:0, blanco:10 };
-const TUTITOS = { rosa:1, rojo:1, lila:3, celeste:1, menta:0, amarillo:0, durazno:0, blanco:0 };
-
+const DEFAULT_DATA = {
+  meta: 200,
+  corazones: { rosa:8, rojo:0, lila:1, celeste:1, menta:0, amarillo:0, durazno:0, blanco:10 },
+  tutitos: { rosa:1, rojo:1, lila:3, celeste:1, menta:0, amarillo:0, durazno:0, blanco:0 },
+  heroImage: ""
+};
+let campaignData = { ...DEFAULT_DATA };
+let META_PIEZAS = Number(campaignData.meta) || DEFAULT_DATA.meta;
+let CORAZONES = campaignData.corazones;
+let TUTITOS = campaignData.tutitos;
+const heroPhoto = document.querySelector(".hero-photo");
+function applyCampaignData(data){
+  campaignData={...DEFAULT_DATA,...data,corazones:{...DEFAULT_DATA.corazones,...(data.corazones||{})},tutitos:{...DEFAULT_DATA.tutitos,...(data.tutitos||{})}};
+  META_PIEZAS=Number(campaignData.meta)||DEFAULT_DATA.meta; CORAZONES=campaignData.corazones; TUTITOS=campaignData.tutitos;
+  if(heroPhoto && campaignData.hero_image) heroPhoto.src=campaignData.hero_image;
+  renderJar();
+}
 /* Frasco SVG basado en tu código original */
-(function(){
+function renderJar(){
   const HEX={rosa:"#f4a6b8",rojo:"#e0405f",lila:"#c9a7e8",celeste:"#9fd0f0",menta:"#a8e0c4",amarillo:"#fbe08a",durazno:"#f8d3b0",blanco:"#ffffff"};
   const HEART="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z";
   const items=[];
@@ -453,7 +468,8 @@ const TUTITOS = { rosa:1, rojo:1, lila:3, celeste:1, menta:0, amarillo:0, durazn
   <div class="progress" role="progressbar" aria-label="Avance de la meta de piezas" aria-valuemin="0" aria-valuemax="${META_PIEZAS}" aria-valuenow="${total}"><div class="progress-fill" style="width:${pct}%"></div></div>
   <div class="jar-goal"><strong>${pct}%</strong> de la meta alcanzada</div>
   <div class="jar-legend"><span>♥ ${corazones} corazones</span><span>▦ ${tutitos} tutitos</span></div>`;
-})();
+}
+renderJar();
 
 /* Menú móvil */
 const menuToggle=document.getElementById("menuToggle");
@@ -474,10 +490,21 @@ document.getElementById("contactForm").addEventListener("submit",event=>{
     "Este formulario es una maqueta y aún no envía información. Se conectará al sistema de contacto en una siguiente etapa.";
 });
 document.getElementById("year").textContent=new Date().getFullYear();
+(async function loadSharedCampaign(){
+  const cfg=window.PUNTADITAS_SUPABASE||{};
+  if(!cfg.url||!cfg.anonKey||!window.supabase) return;
+  try{
+    const client=window.supabase.createClient(cfg.url,cfg.anonKey);
+    const {data,error}=await client.rpc('public_jar');
+    if(error) throw error;
+    if(data && data.meta){
+      const h={},t={};
+      (data.items||[]).forEach(r=>{(r.t==='heart'?h:t)[r.c]=Number(r.q)||0;});
+      const z={rosa:0,rojo:0,lila:0,celeste:0,menta:0,amarillo:0,durazno:0,blanco:0};
+      applyCampaignData({meta:data.meta,corazones:{...z,...h},tutitos:{...z,...t}});
+    }
+  }catch(e){console.warn('No se pudo cargar la campaña compartida; se muestran datos de respaldo.',e);}
+})();
 </script>
 </body>
-</html>'''
-
-path = Path("/mnt/data/puntaditas_de_amor_v2.html")
-path.write_text(html, encoding="utf-8")
-print(f"Archivo creado: {path} ({path.stat().st_size:,} bytes)")
+</html>
