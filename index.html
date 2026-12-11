@@ -1,137 +1,485 @@
-<!doctype html>
-<html lang="es"><head>
+from pathlib import Path
+
+html = r'''<!doctype html>
+<html lang="es">
+<head>
 <meta charset="utf-8">
-<title>Frasco de corazones · Puntaditas de Amor</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff8f5">
+<meta name="description" content="Puntaditas de Amor: iniciativa comunitaria que teje redes de acompañamiento para familias que atraviesan una pérdida gestacional o perinatal.">
+<title>Puntaditas de Amor | Tejiendo redes de acompañamiento</title>
 <style>
-:root{--bg:#fff7f6;--ink:#4a2f35;--muted:#8a6b72;--card:#ffffff;--line:#f0d4d6;--glass:#fdeff0;--accent:#d85a7a;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1518;--ink:#f6e3e6;--muted:#c4a2a9;--card:#2b1d21;--line:#47303a;--glass:#3a2830;--accent:#f08aa6}}
-:root[data-theme="dark"]{--bg:#1f1518;--ink:#f6e3e6;--muted:#c4a2a9;--card:#2b1d21;--line:#47303a;--glass:#3a2830;--accent:#f08aa6}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif;display:flex;justify-content:center}
-main{width:100%;max-width:1080px;padding:24px 18px 40px;display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
-@media (min-width:820px){main{grid-template-columns:minmax(0,1fr) 440px;align-items:start}aside{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
-.jar{text-align:center}
-aside details{border-top:1px solid var(--line);padding:8px 0;margin-bottom:4px}
-aside summary{cursor:pointer;font-weight:bold}
-aside{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:left;font-size:.95rem;line-height:1.5}
-aside h2{font-size:1.15rem;margin:0 0 8px;color:var(--accent)}
-aside h3{font-size:.98rem;margin:16px 0 6px}
-aside p{margin:0 0 8px}
-aside ul{margin:0 0 8px;padding-left:18px}
-aside .meta{color:var(--muted);font-size:.85rem}
-aside a.btn{display:block;text-align:center;text-decoration:none;margin:14px 0 6px}
-aside a{color:var(--accent)}
-aside a.btn{color:#fff}
-h1{font-size:1.5rem;margin:.2em 0 .1em}
-.sub{color:var(--muted);font-size:.95rem;margin:0 0 8px;font-style:italic}
-svg{width:100%;max-width:320px;height:auto}
-.count{font-size:2.6rem;font-weight:bold;color:var(--accent);line-height:1}
-.goal{color:var(--muted);margin:4px 0 14px}
-.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;max-width:320px;margin:0 auto 14px}
-.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
-.thanks{color:var(--muted);font-size:.95rem}
-#edit{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left}
-#edit h2{font-size:1rem;margin:0 0 10px}
-.sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
-.sw button{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
-.sw button.on{outline:3px solid var(--ink);outline-offset:2px}
-.sw input[type=color]{width:36px;height:36px;border:none;background:none;padding:0;cursor:pointer}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.row input[type=number]{width:80px;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
-.btn{padding:10px 16px;border-radius:10px;border:none;background:var(--accent);color:#fff;font:inherit;cursor:pointer}
-.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.btn:disabled{opacity:.5;cursor:default}
+:root{
+  --bg:#fff8f5;--surface:#fff;--surface-soft:#f8f0f3;--ink:#49363d;
+  --muted:#806d74;--line:#eadde1;--rose:#d85a7a;--rose-dark:#b94b69;
+  --lavender:#a88bb3;--lavender-soft:#eee5f0;--sage:#91a995;--sage-soft:#edf2ec;
+  --cream:#f5e9dc;--shadow:0 12px 34px rgba(91,61,73,.08);--radius:22px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.6}
+a{color:inherit}
+button,input,textarea,select{font:inherit}
+img{max-width:100%}
+.container{width:min(1120px,calc(100% - 40px));margin-inline:auto}
+.eyebrow{color:var(--rose-dark);font-size:.76rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+h1,h2,h3,.brand-name{font-family:Georgia,'Times New Roman',serif;font-weight:500;line-height:1.15}
+h1{font-size:clamp(2.5rem,6vw,4.8rem);letter-spacing:-.045em;margin:.35em 0}
+h2{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.025em;margin:.2em 0 .45em}
+h3{font-size:1.35rem;margin:.2em 0 .5em}
+p{margin:.45em 0 1em}
+.muted{color:var(--muted)}
+.section{padding:86px 0}
+.section-head{max-width:690px;margin-bottom:34px}
+.section-head p{color:var(--muted);font-size:1.05rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid transparent;border-radius:999px;padding:13px 21px;text-decoration:none;font-weight:750;cursor:pointer;transition:.2s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--rose);color:#fff;box-shadow:0 8px 18px rgba(216,90,122,.2)}
+.btn-primary:hover{background:var(--rose-dark)}
+.btn-secondary{background:var(--lavender-soft);color:#6d5876}
+.btn-outline{border-color:var(--line);background:rgba(255,255,255,.65);color:var(--ink)}
+.tag{display:inline-flex;align-items:center;border-radius:999px;padding:6px 11px;background:var(--sage-soft);color:#59745f;font-size:.78rem;font-weight:750}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.site-header{position:sticky;top:0;z-index:20;background:rgba(255,248,245,.92);backdrop-filter:blur(14px);border-bottom:1px solid rgba(234,221,225,.8)}
+.nav-wrap{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;min-width:220px}
+.brand-mark{width:42px;height:42px;border-radius:15px;background:var(--lavender-soft);display:grid;place-items:center;font-size:22px}
+.brand-name{font-size:1.18rem;color:#765f76;line-height:1.05}
+.brand small{display:block;color:var(--muted);font: .68rem Arial,sans-serif;letter-spacing:.04em;margin-top:4px}
+.nav-links{display:flex;align-items:center;gap:20px}
+.nav-links a{text-decoration:none;color:#67565d;font-size:.9rem;font-weight:700}
+.nav-links a:hover{color:var(--rose-dark)}
+.nav-links .nav-cta{background:var(--rose);color:white;padding:10px 16px;border-radius:999px}
+.menu-toggle{display:none;border:1px solid var(--line);background:white;border-radius:12px;padding:9px 12px;color:var(--ink)}
+.hero{padding:72px 0 64px;overflow:hidden;position:relative}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.hero-copy{max-width:600px}
+.hero-copy .lead{font-size:1.13rem;color:var(--muted);max-width:560px;margin:20px 0 27px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px}
+.hero-note{display:flex;align-items:center;gap:10px;margin-top:25px;color:var(--muted);font-size:.88rem}
+.hero-note span{width:32px;height:32px;border-radius:50%;background:var(--sage-soft);display:grid;place-items:center}
+.hero-art{min-height:410px;position:relative;display:grid;place-items:center}
+.hero-orb{position:absolute;width:min(420px,90%);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f4e9f1,#f9e7e2 62%,#f3e8dc);opacity:.95}
+.hero-photo{position:relative;width:min(390px,88%);aspect-ratio:4/4.3;object-fit:cover;border-radius:48% 48% 28px 28px;box-shadow:var(--shadow);border:9px solid rgba(255,255,255,.8)}
+.floating-note{position:absolute;right:0;bottom:28px;max-width:205px;background:white;border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow);font-family:Georgia,serif;color:#765f76}
+.floating-note small{display:block;font: .75rem Arial,sans-serif;color:var(--muted);margin-top:4px}
+.hero-decoration{position:absolute;left:3%;top:30px;color:#c79db5;font-size:30px;transform:rotate(-15deg)}
+.quick-strip{padding:0 0 35px}
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.quick-item{padding:19px 20px;display:flex;gap:13px;align-items:center}
+.quick-icon{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--lavender-soft);font-size:20px;flex:none}
+.quick-item:nth-child(2) .quick-icon{background:var(--rose-soft,#fae8ed)}
+.quick-item:nth-child(3) .quick-icon{background:var(--sage-soft)}
+.quick-item strong{display:block;font-family:Georgia,serif;font-size:1.08rem;font-weight:500}
+.quick-item small{color:var(--muted)}
+.campaign-section{background:linear-gradient(135deg,#f7eff4,#fff5f0 70%,#f2f4ed)}
+.campaign-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.jar-card{padding:26px;text-align:center;background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.9);border-radius:28px;box-shadow:var(--shadow)}
+.jar-card h3{color:#806b80}
+#jar-app svg{width:100%;max-width:280px;height:auto;display:block;margin:auto}
+.jar-count{font-family:Georgia,serif;font-size:3rem;font-weight:700;color:var(--rose);line-height:1.1;margin-top:4px}
+.jar-goal{color:var(--muted);margin:7px 0 15px}
+.progress{height:10px;background:#eadde1;border-radius:99px;overflow:hidden;max-width:310px;margin:0 auto 12px}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--rose),var(--lavender));border-radius:99px;transition:width .5s}
+.jar-legend{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:.84rem}
+.campaign-copy ul{padding-left:20px;color:var(--muted)}
+.campaign-copy li{margin:8px 0}
+.budget-box{background:rgba(255,255,255,.7);border:1px solid #eadde1;border-radius:18px;padding:17px;margin:22px 0}
+.budget-line{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.budget-line:last-child{border:0;font-weight:800}
+.pill-note{font-size:.82rem;color:var(--muted)}
+.three-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.info-card{padding:25px}
+.info-icon{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:var(--lavender-soft);font-size:23px;margin-bottom:17px}
+.info-card:nth-child(2) .info-icon{background:#fae9ed}
+.info-card:nth-child(3) .info-icon{background:var(--sage-soft)}
+.info-card p{color:var(--muted);font-size:.94rem}
+.impact-section{background:#fff}
+.impact-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.impact-card{padding:24px 18px;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:19px}
+.impact-number{font-family:Georgia,serif;font-size:2.5rem;color:var(--rose);line-height:1.2}
+.impact-card p{font-size:.86rem;color:var(--muted);margin:7px 0 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center}
+.soft-panel{padding:30px;background:var(--lavender-soft);border-radius:26px}
+.soft-panel.sage{background:var(--sage-soft)}
+.steps{display:grid;gap:15px;margin-top:22px}
+.step{display:flex;gap:13px;align-items:flex-start}
+.step-num{width:32px;height:32px;flex:none;border-radius:50%;background:white;color:#806b80;display:grid;place-items:center;font-weight:800}
+.step p{margin:2px 0;color:var(--muted);font-size:.92rem}
+.resource-grid,.news-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.resource-card,.news-card{overflow:hidden}
+.resource-art{height:150px;background:linear-gradient(135deg,#f3e7ef,#fff1ed);display:grid;place-items:center;font-size:56px}
+.resource-body,.news-body{padding:20px}
+.resource-body p,.news-body p{font-size:.9rem;color:var(--muted)}
+.resource-body a,.news-body a{color:var(--rose-dark);font-weight:750;text-decoration:none}
+.news-date{font-size:.76rem;color:var(--muted);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.cta-band{background:linear-gradient(120deg,#d85a7a,#a88bb3);color:white;border-radius:28px;padding:38px;display:flex;align-items:center;justify-content:space-between;gap:25px}
+.cta-band h2{font-size:clamp(1.8rem,4vw,2.7rem);margin:0 0 8px}
+.cta-band p{color:rgba(255,255,255,.88);margin:0;max-width:600px}
+.cta-band .btn{background:white;color:#765f76;flex:none}
+.contact-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:30px}
+.contact-list{display:grid;gap:14px;margin-top:20px}
+.contact-link{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--muted)}
+.contact-link span{width:38px;height:38px;border-radius:13px;background:var(--lavender-soft);display:grid;place-items:center}
+.form-card{padding:26px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:grid;gap:6px}
+.field.full{grid-column:1/-1}
+label{font-size:.85rem;font-weight:750}
+input,textarea,select{width:100%;border:1px solid var(--line);background:#fffdfc;border-radius:12px;padding:12px 13px;color:var(--ink);outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--lavender);box-shadow:0 0 0 3px rgba(168,139,179,.15)}
+textarea{min-height:110px;resize:vertical}
+.form-status{font-size:.85rem;color:#59745f;min-height:1.4em;margin:10px 0 0}
+.site-footer{background:#49363d;color:#f9edf0;padding:48px 0 25px}
+.footer-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:35px}
+.site-footer p,.site-footer a{color:#ddcbd1;font-size:.9rem}
+.site-footer a{text-decoration:none}
+.footer-links{display:grid;gap:8px}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.15);margin-top:30px;padding-top:18px;color:#cbb8bf;font-size:.78rem;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+@keyframes drop{0%{transform:translateY(-340px)}72%{transform:translateY(0);animation-timing-function:ease-out}84%{transform:translateY(-6px)}100%{transform:translateY(0)}}
 .fall{animation-name:drop;animation-timing-function:cubic-bezier(.45,0,.9,.6);animation-fill-mode:both}
-@keyframes drop{0%{transform:translateY(-360px)}72%{transform:translateY(0);animation-timing-function:ease-out}84%{transform:translateY(-7px)}100%{transform:translateY(0)}}
-@media (prefers-reduced-motion:reduce){.fall{animation:none}}
-#msg{color:var(--muted);font-size:.85rem;margin-top:8px;min-height:1.2em}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fall{animation:none}*{transition:none!important}}
+@media(max-width:850px){
+ .nav-links{display:none;position:absolute;top:76px;left:0;right:0;background:var(--bg);padding:18px 22px 22px;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:14px}
+ .nav-links.open{display:flex}.nav-links a{padding:7px 0}.nav-links .nav-cta{text-align:center;padding:11px}
+ .menu-toggle{display:block}.hero-grid,.campaign-grid,.split,.contact-grid{grid-template-columns:1fr}
+ .hero{padding-top:48px}.hero-art{min-height:350px}.hero-photo{width:min(330px,80%)}
+ .quick-grid{grid-template-columns:1fr}.three-grid,.resource-grid,.news-grid{grid-template-columns:1fr 1fr}
+ .impact-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:560px){
+ .container{width:min(100% - 28px,1120px)}
+ .section{padding:62px 0}.hero{padding:40px 0}
+ .hero-art{min-height:300px}.floating-note{right:-2px;bottom:5px;max-width:170px;font-size:.9rem}
+ .three-grid,.resource-grid,.news-grid{grid-template-columns:1fr}
+ .impact-card{padding:18px 10px}.impact-number{font-size:2.1rem}
+ .cta-band{padding:27px;align-items:flex-start;flex-direction:column}
+ .form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}
+ .footer-grid{grid-template-columns:1fr;gap:22px}
+ .jar-card{padding:20px 12px}
+}
 </style>
 </head>
 <body>
+<header class="site-header">
+  <div class="container nav-wrap">
+    <a class="brand" href="#inicio" aria-label="Puntaditas de Amor, inicio">
+      <span class="brand-mark" aria-hidden="true">♡</span>
+      <span class="brand-name">Puntaditas de Amor<small>TEJIENDO REDES DE ACOMPAÑAMIENTO</small></span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navLinks">☰ Menú</button>
+    <nav class="nav-links" id="navLinks" aria-label="Navegación principal">
+      <a href="#nosotros">Conócenos</a>
+      <a href="#trabajo">Nuestro trabajo</a>
+      <a href="#campana">Campaña</a>
+      <a href="#impacto">Impacto</a>
+      <a href="#recursos">Recursos</a>
+      <a href="#contacto">Contacto</a>
+      <a class="nav-cta" href="#colabora">Quiero colaborar</a>
+    </nav>
+  </div>
+</header>
+
 <main>
-  <section class="jar">
-    <h1>Frasco de corazones</h1>
-    <p class="sub">Puntaditas de Amor · @puntaditas.de.amor.ccp</p>
-    <div id="app"></div>
-  </section>
-  <aside>
-    <h2>Sobre la campaña 💜</h2>
-    <p>Iniciativa solidaria independiente de Concepción: tejemos corazones y tutitos para las cajitas de recuerdos del Hospital Regional, que acompañan a familias que viven una pérdida gestacional, perinatal o neonatal.</p>
-    <p>Primera entrega: 198 piezas (4 nov 2026). Meta ahora: <b>200 corazones y tutitos</b> y <b>$75.000</b> para lana y relleno.</p>
-    <details><summary>¿En qué usamos las donaciones?</summary>
-    <p>Para organizar talleres de tejido solidario. Presupuesto inicial:</p>
-    <ul>
-      <li>17 ovillos de lana: $59.330</li>
-      <li>1 kg de relleno siliconado: $3.490</li>
-      <li>Reserva (despacho, comisiones y variaciones de precio): $12.180</li>
-    </ul>
-    <p class="meta">Es un presupuesto estimado y puede ajustarse. Publicaremos actualizaciones de fondos, compras y piezas entregadas.</p></details>
-    <details open><summary>¿Cómo puedes colaborar?</summary>
-    <ul>
-      <li>Con una donación económica</li>
-      <li>Tejiendo y donando corazones o tutitos (suman al frasco)</li>
-      <li>Participando en futuras convocatorias de tejido</li>
-      <li>Compartiendo esta página</li>
-    </ul>
-    </details>
-    <a class="btn" href="https://www.solidarice.cl/d/8ef084?via=link&amp;de=panel" target="_blank" rel="noopener">Donar en Solidarice</a>
-    <p class="meta">Tu donación va directo a la cuenta de Mercado Pago de la iniciativa, sin comisión de Solidarice. La recaudación no es administrada por el hospital.</p>
-    <p class="meta">Instagram: <a href="https://www.instagram.com/puntaditas.de.amor.ccp" target="_blank" rel="noopener">@puntaditas.de.amor.ccp</a></p>
-  </aside>
+<section class="hero" id="inicio">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow">Una iniciativa comunitaria y solidaria</span>
+      <h1>Pequeños gestos,<br><span style="color:var(--rose)">grandes abrazos.</span></h1>
+      <p class="lead">Tejemos redes de acompañamiento para contribuir al recuerdo y al trato respetuoso de las familias que atraviesan una pérdida gestacional o perinatal.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#colabora">Quiero colaborar <span aria-hidden="true">→</span></a>
+        <a class="btn btn-secondary" href="#nosotros">Conoce el proyecto</a>
+      </div>
+      <div class="hero-note"><span aria-hidden="true">♡</span> Cada aporte, cada tejido y cada gesto suma.</div>
+    </div>
+    <div class="hero-art" aria-label="Imagen representativa de tejidos hechos a mano">
+      <div class="hero-orb"></div>
+      <img class="hero-photo" src="https://images.unsplash.com/photo-1604881988758-f76ad2f7adaa?auto=format&fit=crop&w=900&q=85" alt="Materiales textiles y tejidos artesanales en tonos suaves" onerror="this.style.display='none'">
+      <div class="floating-note">Hecho a mano,<small>con cuidado y sentido comunitario.</small></div>
+      <span class="hero-decoration" aria-hidden="true">✳</span>
+    </div>
+  </div>
+</section>
+
+<section class="quick-strip">
+  <div class="container quick-grid">
+    <div class="card quick-item"><span class="quick-icon">🧶</span><div><strong>Tejemos recuerdos</strong><small>Piezas elaboradas con dedicación.</small></div></div>
+    <div class="card quick-item"><span class="quick-icon">♡</span><div><strong>Sumamos voluntades</strong><small>Una comunidad que acompaña.</small></div></div>
+    <div class="card quick-item"><span class="quick-icon">✿</span><div><strong>Colaboramos en red</strong><small>Trabajo junto a equipos e instituciones.</small></div></div>
+  </div>
+</section>
+
+<section class="section" id="nosotros">
+  <div class="container split">
+    <div>
+      <span class="eyebrow">Quiénes somos</span>
+      <h2>Una comunidad que transforma lana en acompañamiento.</h2>
+      <p class="muted">Puntaditas de Amor es una iniciativa comunitaria nacida en Concepción que reúne a personas que desean colaborar con familias que viven una pérdida gestacional, perinatal o neonatal.</p>
+      <p class="muted">A través de tejidos hechos a mano y del trabajo colaborativo, buscamos aportar a la creación de recuerdos significativos y apoyar el acompañamiento respetuoso que brindan los equipos de salud.</p>
+      <a class="btn btn-outline" href="#contacto">Conversemos sobre el proyecto</a>
+    </div>
+    <div class="soft-panel">
+      <span class="eyebrow">Lo que nos mueve</span>
+      <div class="steps">
+        <div class="step"><span class="step-num">1</span><div><strong>Empatía y respeto</strong><p>Reconocer la experiencia y las necesidades de cada familia, sin imponer formas de vivir el duelo.</p></div></div>
+        <div class="step"><span class="step-num">2</span><div><strong>Trabajo comunitario</strong><p>Conectar personas, voluntades e instituciones alrededor de una causa compartida.</p></div></div>
+        <div class="step"><span class="step-num">3</span><div><strong>Compromiso y transparencia</strong><p>Organizar los aportes con responsabilidad y comunicar cómo se utilizan.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section campaign-section" id="campana">
+  <div class="container campaign-grid">
+    <div class="jar-card">
+      <span class="tag">Campaña de tejidos</span>
+      <h3>Frasco de corazones</h3>
+      <p class="muted" style="font-size:.9rem">Cada pieza recibida se suma a este frasco comunitario.</p>
+      <div id="jar-app" aria-live="polite"></div>
+      <div class="jar-legend"><span>♥ Corazones</span><span>▦ Tutitos</span></div>
+      <p class="pill-note">Gracias a cada persona que teje, dona y difunde.</p>
+    </div>
+    <div class="campaign-copy">
+      <span class="eyebrow">Campaña vigente</span>
+      <h2>Una puntada a la vez.</h2>
+      <p class="muted">Estamos reuniendo piezas tejidas y aportes para adquirir materiales que permitan continuar elaborando recuerdos para las cajitas que los equipos de salud ofrecen a las familias.</p>
+      <ul>
+        <li>Meta de campaña: 200 corazones y tutitos.</li>
+        <li>Meta de recaudación: $75.000 para lana, relleno y gastos asociados.</li>
+        <li>También puedes colaborar difundiendo la iniciativa o sumándote a futuras convocatorias.</li>
+      </ul>
+      <div class="budget-box">
+        <strong>Presupuesto inicial estimado</strong>
+        <div class="budget-line"><span>17 ovillos de lana</span><strong>$59.330</strong></div>
+        <div class="budget-line"><span>1 kg de relleno siliconado</span><strong>$3.490</strong></div>
+        <div class="budget-line"><span>Reserva para despacho, comisiones y variaciones</span><strong>$12.180</strong></div>
+        <div class="budget-line"><span>Total estimado</span><strong>$75.000</strong></div>
+      </div>
+      <p class="pill-note">El presupuesto es estimado y puede ajustarse. Las actualizaciones de recaudación, compras y entregas se publicarán en Transparencia.</p>
+      <a class="btn btn-primary" href="https://www.solidarice.cl/d/8ef084?via=link&amp;de=panel" target="_blank" rel="noopener noreferrer">Donar mediante Solidarice ↗</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="trabajo">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Nuestro trabajo</span>
+      <h2>Pequeñas piezas, un propósito compartido.</h2>
+      <p>Las contribuciones se organizan para apoyar iniciativas de acompañamiento respetuoso en coordinación con instituciones y equipos de salud.</p>
+    </div>
+    <div class="three-grid">
+      <article class="card info-card"><div class="info-icon">♡</div><h3>Corazones tejidos</h3><p>Piezas elaboradas a mano que pueden formar parte de las cajitas de recuerdos destinadas a las familias.</p></article>
+      <article class="card info-card"><div class="info-icon">▦</div><h3>Tutitos y cuadraditos</h3><p>Pequeños tejidos confeccionados por la comunidad voluntaria para complementar los recuerdos.</p></article>
+      <article class="card info-card"><div class="info-icon">🤝</div><h3>Redes de colaboración</h3><p>Vinculación con personas, agrupaciones, instituciones y equipos de salud que quieran aportar a la iniciativa.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="section impact-section" id="impacto">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Nuestro impacto</span>
+      <h2>Lo que podemos lograr en comunidad.</h2>
+      <p>Compartimos algunos hitos del trabajo realizado. Las cifras se actualizarán a medida que se validen nuevos registros.</p>
+    </div>
+    <div class="impact-grid">
+      <div class="impact-card"><div class="impact-number">198</div><p>Piezas entregadas en la primera campaña</p></div>
+      <div class="impact-card"><div class="impact-number">132</div><p>Corazones entregados</p></div>
+      <div class="impact-card"><div class="impact-number">66</div><p>Cuadraditos entregados</p></div>
+      <div class="impact-card"><div class="impact-number">1</div><p>Primera entrega al Hospital Regional de Concepción</p></div>
+    </div>
+    <p class="pill-note" style="margin-top:17px">Primera entrega realizada el 4 de noviembre de 2026, según el registro del proyecto.</p>
+  </div>
+</section>
+
+<section class="section" id="colabora">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Súmate a la iniciativa</span>
+      <h2>Hay muchas formas de colaborar.</h2>
+      <p>No necesitas saber tejer para ser parte. Cada aporte puede ayudar a sostener esta red comunitaria.</p>
+    </div>
+    <div class="three-grid">
+      <article class="card info-card"><div class="info-icon">🧶</div><h3>Teje y dona</h3><p>Confecciona corazones o tutitos siguiendo las indicaciones y patrones del proyecto.</p><a class="btn btn-secondary" href="#recursos">Ver recursos</a></article>
+      <article class="card info-card"><div class="info-icon">♡</div><h3>Aporta materiales o dinero</h3><p>Colabora con lana, relleno u otros materiales, o realiza un aporte mediante nuestra campaña.</p><a class="btn btn-secondary" href="https://www.solidarice.cl/d/8ef084?via=link&amp;de=panel" target="_blank" rel="noopener noreferrer">Ir a Solidarice ↗</a></article>
+      <article class="card info-card"><div class="info-icon">✿</div><h3>Participa y difunde</h3><p>Únete a las convocatorias, comparte nuestras actividades o propón una colaboración institucional.</p><a class="btn btn-secondary" href="#contacto">Contactar al equipo</a></article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="transparencia" style="background:#f8f3ef">
+  <div class="container split">
+    <div>
+      <span class="eyebrow">Transparencia</span>
+      <h2>La confianza también se construye puntada a puntada.</h2>
+      <p class="muted">Queremos comunicar con claridad cómo se reciben y utilizan los aportes. Por eso publicaremos resúmenes de campañas, compras de materiales y entregas realizadas.</p>
+      <p class="muted">Los montos recaudados y ejecutados se informarán una vez conciliados con los registros y comprobantes correspondientes.</p>
+      <a class="btn btn-outline" href="#contacto">Consultar por una campaña</a>
+    </div>
+    <div class="soft-panel sage">
+      <h3>¿Qué informaremos?</h3>
+      <div class="steps">
+        <div class="step"><span class="step-num">✓</span><div><strong>Ingresos</strong><p>Aportes recibidos y campaña a la que corresponden.</p></div></div>
+        <div class="step"><span class="step-num">✓</span><div><strong>Gastos y compras</strong><p>Materiales adquiridos y respaldos disponibles.</p></div></div>
+        <div class="step"><span class="step-num">✓</span><div><strong>Resultados</strong><p>Piezas elaboradas y entregas realizadas.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="recursos">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Biblioteca comunitaria</span>
+      <h2>Recursos para tejer y participar.</h2>
+      <p>Este espacio reunirá patrones, recomendaciones y materiales de apoyo para quienes quieran sumarse desde distintos lugares.</p>
+    </div>
+    <div class="resource-grid">
+      <article class="card resource-card"><div class="resource-art">♡</div><div class="resource-body"><span class="tag">Próximamente</span><h3>Patrón de corazón</h3><p>Instrucciones, materiales y medidas para confeccionar corazones tejidos.</p></div></article>
+      <article class="card resource-card"><div class="resource-art">▦</div><div class="resource-body"><span class="tag">Próximamente</span><h3>Patrón de tutito</h3><p>Orientaciones para elaborar cuadraditos tejidos de manera uniforme.</p></div></article>
+      <article class="card resource-card"><div class="resource-art">🧶</div><div class="resource-body"><span class="tag">Próximamente</span><h3>Guía para colaborar</h3><p>Materiales recomendados, cuidados de las piezas y formas de entrega.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="noticias" style="padding-top:20px">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Novedades</span>
+      <h2>Historias de una comunidad que se mueve.</h2>
+      <p>Compartiremos campañas, entregas, actividades y agradecimientos.</p>
+    </div>
+    <div class="news-grid">
+      <article class="card news-card"><div class="resource-art">♡</div><div class="news-body"><div class="news-date">4 noviembre 2026</div><h3>Primera entrega de tejidos</h3><p>198 piezas fueron entregadas al Hospital Regional de Concepción para las cajitas de recuerdos.</p></div></article>
+      <article class="card news-card"><div class="resource-art">🧶</div><div class="news-body"><div class="news-date">Campaña comunitaria</div><h3>Nuevas manos se suman</h3><p>Seguimos convocando a personas que quieran tejer, donar materiales o difundir la iniciativa.</p></div></article>
+      <article class="card news-card"><div class="resource-art">✿</div><div class="news-body"><div class="news-date">Colaboraciones</div><h3>Una red que crece</h3><p>Buscamos fortalecer el trabajo colaborativo con agrupaciones e instituciones.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:20px">
+  <div class="container cta-band">
+    <div><h2>Una puntada puede ser el comienzo.</h2><p>Si quieres colaborar, proponer una alianza o conocer más sobre el proyecto, nos encantará recibir tu mensaje.</p></div>
+    <a class="btn" href="#contacto">Hablemos</a>
+  </div>
+</section>
+
+<section class="section" id="contacto">
+  <div class="container contact-grid">
+    <div>
+      <span class="eyebrow">Contacto</span>
+      <h2>Conectemos nuestras puntadas.</h2>
+      <p class="muted">Si eres una persona voluntaria, representas a una institución o quieres colaborar de alguna manera, puedes escribirnos por nuestros canales.</p>
+      <div class="contact-list">
+        <a class="contact-link" href="https://www.instagram.com/puntaditas.de.amor.ccp" target="_blank" rel="noopener noreferrer"><span>◎</span>@puntaditas.de.amor.ccp</a>
+        <a class="contact-link" href="https://www.solidarice.cl/d/8ef084?via=link&amp;de=panel" target="_blank" rel="noopener noreferrer"><span>♡</span>Campaña de donaciones en Solidarice</a>
+      </div>
+    </div>
+    <form class="card form-card" id="contactForm">
+      <h3>Envíanos un mensaje</h3>
+      <p class="muted" style="font-size:.88rem">Formulario de demostración. Aún no envía ni almacena información.</p>
+      <div class="form-grid">
+        <div class="field"><label for="name">Nombre</label><input id="name" name="name" autocomplete="name" required></div>
+        <div class="field"><label for="email">Correo electrónico</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+        <div class="field full"><label for="reason">Motivo del contacto</label><select id="reason" name="reason" required><option value="">Selecciona una opción</option><option>Quiero ser voluntaria/o</option><option>Quiero donar materiales</option><option>Represento a una institución</option><option>Quiero hacer una consulta</option><option>Otro</option></select></div>
+        <div class="field full"><label for="message">Mensaje</label><textarea id="message" name="message" required></textarea></div>
+        <div class="field full"><button class="btn btn-primary" type="submit">Preparar mensaje</button><p class="form-status" id="formStatus" role="status"></p></div>
+      </div>
+    </form>
+  </div>
+</section>
 </main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div><div class="brand-name" style="color:#fff">Puntaditas de Amor</div><p>Iniciativa comunitaria y solidaria. Tejiendo redes de acompañamiento desde Concepción.</p></div>
+      <div><strong>Explora</strong><div class="footer-links"><a href="#nosotros">Conócenos</a><a href="#campana">Campaña</a><a href="#impacto">Nuestro impacto</a><a href="#recursos">Recursos</a></div></div>
+      <div><strong>Participa</strong><div class="footer-links"><a href="#colabora">Cómo colaborar</a><a href="#transparencia">Transparencia</a><a href="#contacto">Contacto</a><a href="https://www.instagram.com/puntaditas.de.amor.ccp" target="_blank" rel="noopener noreferrer">Instagram ↗</a></div></div>
+    </div>
+    <div class="footer-bottom"><span>© <span id="year"></span> Puntaditas de Amor.</span><span>Hecho con cuidado, puntada a puntada.</span></div>
+  </div>
+</footer>
+
 <script>
-/* ============================================================
-   EDITA SOLO ESTA PARTE: cambia los numeros y guarda.
-   (No borres las comas, las llaves ni los puntos y comas)
-   ============================================================ */
-var META = 200;   // meta de piezas
+/* =========================================================
+   CONFIGURACIÓN DE CAMPAÑA
+   Actualiza estos valores cuando recibas nuevas piezas.
+   No cambies la lógica que aparece más abajo.
+   ========================================================= */
+const META_PIEZAS = 200;
+const CORAZONES = { rosa:8, rojo:0, lila:1, celeste:1, menta:0, amarillo:0, durazno:0, blanco:10 };
+const TUTITOS = { rosa:1, rojo:1, lila:3, celeste:1, menta:0, amarillo:0, durazno:0, blanco:0 };
 
-// Corazones recibidos, por color
-var CORAZONES = { rosa:8, rojo:0, lila:1, celeste:1, menta:0, amarillo:0, durazno:0, blanco:10 };
-
-// Tutitos (cuadraditos) recibidos, por color
-var TUTITOS   = { rosa:1, rojo:1, lila:3, celeste:1, menta:0, amarillo:0, durazno:0, blanco:0 };
-
-/* ============================================================
-   DESDE AQUI NO TOCAR
-   ============================================================ */
+/* Frasco SVG basado en tu código original */
 (function(){
-var HEX={rosa:"#f4a6b8",rojo:"#e0405f",lila:"#c9a7e8",celeste:"#9fd0f0",menta:"#a8e0c4",amarillo:"#fbe08a",durazno:"#f8d3b0",blanco:"#ffffff"};
-var HEART="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z";
-var items=[];
-function add(map,pref){for(var k in map){var n=Math.max(0,parseInt(map[k])||0);for(var i=0;i<n;i++)items.push(pref+(HEX[k]||"#f4a6b8"));}}
-add(CORAZONES,"");add(TUTITOS,"t:");
-var seed=7;function rnd(){seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296}
-for(var j=items.length-1;j>0;j--){var q=Math.floor(rnd()*(j+1));var t=items[j];items[j]=items[q];items[q]=t}
-var app=document.getElementById('app');
-function piecesSvg(){
-  var out='',cols=9,n=items.length,step=Math.min(0.04,3.2/Math.max(n,1));
-  for(var i=0;i<n;i++){
-    var r=Math.floor(i/cols),c=i%cols;
-    var x=36+c*20+(r%2?10:0)+Math.sin(i*12.9)*1.5;
-    var y=370-r*13.5+Math.cos(i*7.3)*1.5;
-    var rot=Math.sin(i*5.1)*16;
-    var d=(i*step).toFixed(2),dur=(0.85+((i*37)%10)/50).toFixed(2);
-    var v=items[i],tut=v.slice(0,2)==='t:',col=tut?v.slice(2):v;
-    var tr='translate('+x.toFixed(1)+' '+y.toFixed(1)+') rotate('+rot.toFixed(0)+')';
-    var shp=tut?'<g transform="'+tr+' scale(.85)"><rect x="-10" y="-10" width="20" height="20" rx="2" fill="'+col+'" stroke="rgba(0,0,0,.25)" stroke-width=".7"/><rect x="-7" y="-7" width="14" height="14" rx="1.5" fill="#fff4ec"/><rect x="-4" y="-4" width="8" height="8" rx="1" fill="'+col+'"/><rect x="-1.5" y="-1.5" width="3" height="3" fill="#fff4ec"/></g>':'<path d="'+HEART+'" fill="'+col+'" stroke="rgba(0,0,0,.2)" stroke-width=".6" transform="'+tr+' scale(1.1) translate(-12 -12)"/>';
-    out+='<g class="fall" style="animation-delay:'+d+'s;animation-duration:'+dur+'s">'+shp+'</g>';
+  const HEX={rosa:"#f4a6b8",rojo:"#e0405f",lila:"#c9a7e8",celeste:"#9fd0f0",menta:"#a8e0c4",amarillo:"#fbe08a",durazno:"#f8d3b0",blanco:"#ffffff"};
+  const HEART="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z";
+  const items=[];
+  function add(map,prefix){Object.keys(map).forEach(k=>{const n=Math.max(0,parseInt(map[k],10)||0);for(let i=0;i<n;i++)items.push(prefix+(HEX[k]||"#f4a6b8"));});}
+  add(CORAZONES,"");add(TUTITOS,"t:");
+  let seed=7;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
+  for(let j=items.length-1;j>0;j--){const q=Math.floor(rnd()*(j+1));[items[j],items[q]]=[items[q],items[j]];}
+  const total=items.length, tutitos=items.filter(v=>v.startsWith("t:")).length, corazones=total-tutitos;
+  const pct=META_PIEZAS>0?Math.min(100,Math.round(total/META_PIEZAS*100)):0;
+  const jarPath="M45 52h150v40c0 0 25 10 25 40v235a25 25 0 0 1-25 25H45a25 25 0 0 1-25-25V132c0-30 25-40 25-40z";
+  let shapes="";
+  const cols=9,step=Math.min(.04,3.2/Math.max(total,1));
+  for(let i=0;i<total;i++){
+    const r=Math.floor(i/cols),c=i%cols;
+    const x=36+c*20+(r%2?10:0)+Math.sin(i*12.9)*1.5;
+    const y=370-r*13.5+Math.cos(i*7.3)*1.5;
+    const rot=Math.sin(i*5.1)*16,d=(i*step).toFixed(2),dur=(.85+((i*37)%10)/50).toFixed(2);
+    const value=items[i],isTutito=value.startsWith("t:"),color=isTutito?value.slice(2):value;
+    const transform=`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(0)})`;
+    const shape=isTutito
+      ?`<g transform="${transform} scale(.85)"><rect x="-10" y="-10" width="20" height="20" rx="2" fill="${color}" stroke="rgba(0,0,0,.25)" stroke-width=".7"/><rect x="-7" y="-7" width="14" height="14" rx="1.5" fill="#fff4ec"/><rect x="-4" y="-4" width="8" height="8" rx="1" fill="${color}"/><rect x="-1.5" y="-1.5" width="3" height="3" fill="#fff4ec"/></g>`
+      :`<path d="${HEART}" fill="${color}" stroke="rgba(0,0,0,.2)" stroke-width=".6" transform="${transform} scale(1.1) translate(-12 -12)"/>`;
+    shapes+=`<g class="fall" style="animation-delay:${d}s;animation-duration:${dur}s">${shape}</g>`;
   }
-  return out;
-}
-var n=items.length,tn=items.filter(function(v){return v.slice(0,2)==='t:'}).length,pct=Math.min(100,Math.round(n/META*100));
-var JP='M45 52h150v40c0 0 25 10 25 40v235a25 25 0 0 1-25 25H45a25 25 0 0 1-25-25V132c0-30 25-40 25-40z';
-app.innerHTML='<svg viewBox="0 0 240 400" role="img" aria-label="Frasco con '+n+' piezas tejidas"><defs><clipPath id="cp"><path d="'+JP+'"/></clipPath></defs>'
- +'<path d="'+JP+'" fill="var(--glass)"/><g clip-path="url(#cp)">'+piecesSvg()+'</g>'
- +'<path d="'+JP+'" fill="none" stroke="var(--accent)" stroke-width="3" opacity=".55"/>'
- +'<path d="M36 130v200" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/>'
- +'<rect x="38" y="28" width="164" height="26" rx="8" fill="var(--accent)"/><rect x="38" y="28" width="164" height="8" rx="4" fill="#fff" opacity=".25"/></svg>'
- +'<div class="count">'+n+'</div><div class="goal">de '+META+' corazones y tutitos<br><small>\u2764 '+(n-tn)+' corazones \u00b7 \u25a6 '+tn+' tutitos</small></div>'
- +'<div class="bar"><i style="width:'+pct+'%"></i></div>'
- +'<div class="thanks">Gracias a cada persona que teje, dona y difunde \u2665</div>';
+  const app=document.getElementById("jar-app");
+  app.innerHTML=`<svg viewBox="0 0 240 400" role="img" aria-label="Frasco con ${total} piezas tejidas">
+    <defs><clipPath id="jarClip"><path d="${jarPath}"/></clipPath></defs>
+    <path d="${jarPath}" fill="#f9e9ed"/>
+    <g clip-path="url(#jarClip)">${shapes}</g>
+    <path d="${jarPath}" fill="none" stroke="var(--rose)" stroke-width="3" opacity=".55"/>
+    <path d="M36 130v200" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+    <rect x="38" y="28" width="164" height="26" rx="8" fill="var(--rose)"/>
+    <rect x="38" y="28" width="164" height="8" rx="4" fill="#fff" opacity=".25"/>
+  </svg>
+  <div class="jar-count">${total}</div>
+  <div class="jar-goal">de ${META_PIEZAS} corazones y tutitos</div>
+  <div class="progress" role="progressbar" aria-label="Avance de la meta de piezas" aria-valuemin="0" aria-valuemax="${META_PIEZAS}" aria-valuenow="${total}"><div class="progress-fill" style="width:${pct}%"></div></div>
+  <div class="jar-goal"><strong>${pct}%</strong> de la meta alcanzada</div>
+  <div class="jar-legend"><span>♥ ${corazones} corazones</span><span>▦ ${tutitos} tutitos</span></div>`;
 })();
+
+/* Menú móvil */
+const menuToggle=document.getElementById("menuToggle");
+const navLinks=document.getElementById("navLinks");
+menuToggle.addEventListener("click",()=>{
+  const isOpen=navLinks.classList.toggle("open");
+  menuToggle.setAttribute("aria-expanded",String(isOpen));
+});
+navLinks.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{
+  navLinks.classList.remove("open");
+  menuToggle.setAttribute("aria-expanded","false");
+}));
+
+/* Formulario demostrativo: todavía no envía ni almacena datos. */
+document.getElementById("contactForm").addEventListener("submit",event=>{
+  event.preventDefault();
+  document.getElementById("formStatus").textContent=
+    "Este formulario es una maqueta y aún no envía información. Se conectará al sistema de contacto en una siguiente etapa.";
+});
+document.getElementById("year").textContent=new Date().getFullYear();
 </script>
 </body>
-</html>
+</html>'''
+
+path = Path("/mnt/data/puntaditas_de_amor_v2.html")
+path.write_text(html, encoding="utf-8")
+print(f"Archivo creado: {path} ({path.stat().st_size:,} bytes)")
