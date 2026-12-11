@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="es">
 <head>
@@ -6,6 +7,7 @@
 <meta name="theme-color" content="#fff8f5">
 <meta name="description" content="Puntaditas de Amor: iniciativa comunitaria que teje redes de acompañamiento para familias que atraviesan una pérdida gestacional o perinatal.">
 <title>Puntaditas de Amor | Tejiendo redes de acompañamiento</title>
+
 <style>
 :root{
   --bg:#fff8f5;--surface:#fff;--surface-soft:#f8f0f3;--ink:#49363d;
@@ -61,6 +63,7 @@ p{margin:.45em 0 1em}
 .hero-orb{position:absolute;width:min(420px,90%);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f4e9f1,#f9e7e2 62%,#f3e8dc);opacity:.95}
 .hero-photo{
   position:relative;
+  display:block;
   width:min(390px,88%);
   aspect-ratio:4/4.3;
   height:auto;
@@ -120,7 +123,9 @@ p{margin:.45em 0 1em}
   object-fit:contain;
   border-radius:12px;
 }
-.history-body{padding:19px}.history-body h3{margin:0 0 8px}.history-body p{color:var(--muted);font-size:.92rem;margin:0}
+.history-body{padding:19px}
+.history-body h3{margin:0 0 8px}
+.history-body p{color:var(--muted);font-size:.92rem;margin:0}
 .history-date{display:block;color:var(--rose-dark);font-size:.75rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
 @media(max-width:760px){.campaign-history{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.campaign-history{grid-template-columns:1fr}}
@@ -185,6 +190,7 @@ textarea{min-height:110px;resize:vertical}
 }
 </style>
 </head>
+
 <body>
 <header class="site-header">
   <div class="container nav-wrap">
@@ -220,7 +226,7 @@ textarea{min-height:110px;resize:vertical}
     </div>
     <div class="hero-art" aria-label="Imagen representativa de tejidos hechos a mano">
       <div class="hero-orb"></div>
-      <img class="hero-photo" src="https://images.unsplash.com/photo-1604881988758-f76ad2f7adaa?auto=format&fit=crop&w=900&q=85" alt="Materiales textiles y tejidos artesanales en tonos suaves" onerror="this.style.display='none'">
+      <img class="hero-photo" src="https://images.unsplash.com/photo-1604881988758-f76ad2f7adaa?auto=format&fit=crop&w=900&q=85" alt="Materiales textiles y tejidos artesanales en tonos suaves">
       <div class="floating-note">Hecho a mano,<small>con cuidado y sentido comunitario.</small></div>
       <span class="hero-decoration" aria-hidden="true">✳</span>
     </div>
@@ -431,11 +437,10 @@ textarea{min-height:110px;resize:vertical}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
+
 <script>
 /* =========================================================
    CONFIGURACIÓN DE CAMPAÑA
-   Actualiza estos valores cuando recibas nuevas piezas.
-   No cambies la lógica que aparece más abajo.
    ========================================================= */
 const DEFAULT_DATA = {
   meta: 200,
@@ -443,140 +448,338 @@ const DEFAULT_DATA = {
   tutitos: { rosa:1, rojo:1, lila:3, celeste:1, menta:0, amarillo:0, durazno:0, blanco:0 },
   heroImage: ""
 };
+
 let campaignData = { ...DEFAULT_DATA };
 let META_PIEZAS = Number(campaignData.meta) || DEFAULT_DATA.meta;
 let CORAZONES = campaignData.corazones;
 let TUTITOS = campaignData.tutitos;
-const heroPhoto = document.querySelector(".hero-photo");
+
 function applyCampaignData(data){
-  campaignData={...DEFAULT_DATA,...data,corazones:{...DEFAULT_DATA.corazones,...(data.corazones||{})},tutitos:{...DEFAULT_DATA.tutitos,...(data.tutitos||{})}};
-  META_PIEZAS=Number(campaignData.meta)||DEFAULT_DATA.meta; CORAZONES=campaignData.corazones; TUTITOS=campaignData.tutitos;
-  if(heroPhoto && campaignData.hero_image) heroPhoto.src=campaignData.hero_image;
+  campaignData = {
+    ...DEFAULT_DATA,
+    ...data,
+    corazones: {...DEFAULT_DATA.corazones, ...(data.corazones || {})},
+    tutitos: {...DEFAULT_DATA.tutitos, ...(data.tutitos || {})}
+  };
+
+  META_PIEZAS = Number(campaignData.meta) || DEFAULT_DATA.meta;
+  CORAZONES = campaignData.corazones;
+  TUTITOS = campaignData.tutitos;
+
   renderJar();
 }
-/* Frasco SVG basado en tu código original */
+
+/* Frasco SVG */
 function renderJar(){
-  const HEX={rosa:"#f4a6b8",rojo:"#e0405f",lila:"#c9a7e8",celeste:"#9fd0f0",menta:"#a8e0c4",amarillo:"#fbe08a",durazno:"#f8d3b0",blanco:"#ffffff"};
-  const HEART="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z";
-  const items=[];
-  function add(map,prefix){Object.keys(map).forEach(k=>{const n=Math.max(0,parseInt(map[k],10)||0);for(let i=0;i<n;i++)items.push(prefix+(HEX[k]||"#f4a6b8"));});}
-  add(CORAZONES,"");add(TUTITOS,"t:");
-  let seed=7;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
-  for(let j=items.length-1;j>0;j--){const q=Math.floor(rnd()*(j+1));[items[j],items[q]]=[items[q],items[j]];}
-  const total=items.length, tutitos=items.filter(v=>v.startsWith("t:")).length, corazones=total-tutitos;
+  const HEX = {
+    rosa:"#f4a6b8",rojo:"#e0405f",lila:"#c9a7e8",celeste:"#9fd0f0",
+    menta:"#a8e0c4",amarillo:"#fbe08a",durazno:"#f8d3b0",blanco:"#ffffff"
+  };
+
+  const HEART = "M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z";
+  const items = [];
+
+  function add(map,prefix){
+    Object.keys(map).forEach(k=>{
+      const n = Math.max(0,parseInt(map[k],10)||0);
+      for(let i=0;i<n;i++) items.push(prefix+(HEX[k]||"#f4a6b8"));
+    });
+  }
+
+  add(CORAZONES,"");
+  add(TUTITOS,"t:");
+
+  let seed=7;
+  function rnd(){
+    seed=(seed*1664525+1013904223)>>>0;
+    return seed/4294967296;
+  }
+
+  for(let j=items.length-1;j>0;j--){
+    const q=Math.floor(rnd()*(j+1));
+    [items[j],items[q]]=[items[q],items[j]];
+  }
+
+  const total=items.length;
+  const tutitos=items.filter(v=>v.startsWith("t:")).length;
+  const corazones=total-tutitos;
   const pct=META_PIEZAS>0?Math.min(100,Math.round(total/META_PIEZAS*100)):0;
+
   const jarPath="M45 52h150v40c0 0 25 10 25 40v235a25 25 0 0 1-25 25H45a25 25 0 0 1-25-25V132c0-30 25-40 25-40z";
+
   let shapes="";
-  const cols=9,step=Math.min(.04,3.2/Math.max(total,1));
+  const cols=9;
+  const step=Math.min(.04,3.2/Math.max(total,1));
+
   for(let i=0;i<total;i++){
     const r=Math.floor(i/cols),c=i%cols;
     const x=36+c*20+(r%2?10:0)+Math.sin(i*12.9)*1.5;
     const y=370-r*13.5+Math.cos(i*7.3)*1.5;
-    const rot=Math.sin(i*5.1)*16,d=(i*step).toFixed(2),dur=(.85+((i*37)%10)/50).toFixed(2);
-    const value=items[i],isTutito=value.startsWith("t:"),color=isTutito?value.slice(2):value;
+    const rot=Math.sin(i*5.1)*16;
+    const d=(i*step).toFixed(2);
+    const dur=(.85+((i*37)%10)/50).toFixed(2);
+    const value=items[i];
+    const isTutito=value.startsWith("t:");
+    const color=isTutito?value.slice(2):value;
     const transform=`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(0)})`;
+
     const shape=isTutito
       ?`<g transform="${transform} scale(.85)"><rect x="-10" y="-10" width="20" height="20" rx="2" fill="${color}" stroke="rgba(0,0,0,.25)" stroke-width=".7"/><rect x="-7" y="-7" width="14" height="14" rx="1.5" fill="#fff4ec"/><rect x="-4" y="-4" width="8" height="8" rx="1" fill="${color}"/><rect x="-1.5" y="-1.5" width="3" height="3" fill="#fff4ec"/></g>`
       :`<path d="${HEART}" fill="${color}" stroke="rgba(0,0,0,.2)" stroke-width=".6" transform="${transform} scale(1.1) translate(-12 -12)"/>`;
+
     shapes+=`<g class="fall" style="animation-delay:${d}s;animation-duration:${dur}s">${shape}</g>`;
   }
+
   const app=document.getElementById("jar-app");
-  app.innerHTML=`<svg viewBox="0 0 240 400" role="img" aria-label="Frasco con ${total} piezas tejidas">
-    <defs><clipPath id="jarClip"><path d="${jarPath}"/></clipPath></defs>
-    <path d="${jarPath}" fill="#f9e9ed"/>
-    <g clip-path="url(#jarClip)">${shapes}</g>
-    <path d="${jarPath}" fill="none" stroke="var(--rose)" stroke-width="3" opacity=".55"/>
-    <path d="M36 130v200" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/>
-    <rect x="38" y="28" width="164" height="26" rx="8" fill="var(--rose)"/>
-    <rect x="38" y="28" width="164" height="8" rx="4" fill="#fff" opacity=".25"/>
-  </svg>
-  <div class="jar-count">${total}</div>
-  <div class="jar-goal">de ${META_PIEZAS} corazones y tutitos</div>
-  <div class="progress" role="progressbar" aria-label="Avance de la meta de piezas" aria-valuemin="0" aria-valuemax="${META_PIEZAS}" aria-valuenow="${total}"><div class="progress-fill" style="width:${pct}%"></div></div>
-  <div class="jar-goal"><strong>${pct}%</strong> de la meta alcanzada</div>
-  <div class="jar-legend"><span>♥ ${corazones} corazones</span><span>▦ ${tutitos} tutitos</span></div>`;
+
+  app.innerHTML=`
+    <svg viewBox="0 0 240 400" role="img" aria-label="Frasco con ${total} piezas tejidas">
+      <defs><clipPath id="jarClip"><path d="${jarPath}"/></clipPath></defs>
+      <path d="${jarPath}" fill="#f9e9ed"/>
+      <g clip-path="url(#jarClip)">${shapes}</g>
+      <path d="${jarPath}" fill="none" stroke="var(--rose)" stroke-width="3" opacity=".55"/>
+      <path d="M36 130v200" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+      <rect x="38" y="28" width="164" height="26" rx="8" fill="var(--rose)"/>
+      <rect x="38" y="28" width="164" height="8" rx="4" fill="#fff" opacity=".25"/>
+    </svg>
+    <div class="jar-count">${total}</div>
+    <div class="jar-goal">de ${META_PIEZAS} corazones y tutitos</div>
+    <div class="progress" role="progressbar" aria-label="Avance de la meta de piezas" aria-valuemin="0" aria-valuemax="${META_PIEZAS}" aria-valuenow="${total}">
+      <div class="progress-fill" style="width:${pct}%"></div>
+    </div>
+    <div class="jar-goal"><strong>${pct}%</strong> de la meta alcanzada</div>
+    <div class="jar-legend"><span>♥ ${corazones} corazones</span><span>▦ ${tutitos} tutitos</span></div>
+  `;
 }
+
 renderJar();
 
 /* Menú móvil */
 const menuToggle=document.getElementById("menuToggle");
 const navLinks=document.getElementById("navLinks");
+
 menuToggle.addEventListener("click",()=>{
   const isOpen=navLinks.classList.toggle("open");
   menuToggle.setAttribute("aria-expanded",String(isOpen));
 });
-navLinks.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{
-  navLinks.classList.remove("open");
-  menuToggle.setAttribute("aria-expanded","false");
-}));
 
-/* Formulario de contacto: guarda la solicitud en Supabase (tabla volunteer_applications). */
+navLinks.querySelectorAll("a").forEach(link=>{
+  link.addEventListener("click",()=>{
+    navLinks.classList.remove("open");
+    menuToggle.setAttribute("aria-expanded","false");
+  });
+});
+
+/* Formulario de contacto */
 document.getElementById("contactForm").addEventListener("submit",async event=>{
   event.preventDefault();
-  const form=event.target, st=document.getElementById("formStatus"), btn=form.querySelector("button[type=submit]");
+
+  const form=event.target;
+  const st=document.getElementById("formStatus");
+  const btn=form.querySelector("button[type=submit]");
   const cfg=window.PUNTADITAS_SUPABASE||{};
-  if(!cfg.url||!cfg.anonKey||!window.supabase){st.textContent="No pudimos enviar el mensaje en este momento. Escríbenos por Instagram.";return;}
-  btn.disabled=true; st.textContent="Enviando…";
+
+  if(!cfg.url||!cfg.anonKey||!window.supabase){
+    st.textContent="No pudimos enviar el mensaje en este momento. Escríbenos por Instagram.";
+    return;
+  }
+
+  btn.disabled=true;
+  st.textContent="Enviando…";
+
   try{
     const client=window.supabase.createClient(cfg.url,cfg.anonKey);
+
     const {error}=await client.from("volunteer_applications").insert({
-      full_name:form.name.value.trim(),
-      email:form.email.value.trim(),
-      participation_type:form.reason.value,
-      message:form.message.value.trim()||null
+      full_name:form.elements["name"].value.trim(),
+      email:form.elements["email"].value.trim(),
+      participation_type:form.elements["reason"].value,
+      message:form.elements["message"].value.trim()||null
     });
+
     if(error) throw error;
+
     form.reset();
     st.textContent="¡Gracias! Recibimos tu mensaje y te responderemos pronto.";
+
   }catch(e){
-    console.warn(e);
+    console.error("Error al enviar el formulario:",e);
     st.textContent="No pudimos enviar el mensaje. Inténtalo de nuevo o escríbenos por Instagram.";
-  }finally{btn.disabled=false;}
+
+  }finally{
+    btn.disabled=false;
+  }
 });
+
 document.getElementById("year").textContent=new Date().getFullYear();
 
-/* Fotografías administradas desde el panel: portada e historial de campañas. */
+/* =========================================================
+   FOTOGRAFÍAS PÚBLICAS: HERO E IMPACT
+   Solo se muestran registros publicados.
+   ========================================================= */
 (async function loadPublishedPhotos(){
+
   const cfg=window.PUNTADITAS_SUPABASE||{};
-  if(!cfg.url||!cfg.anonKey||!window.supabase) return;
+
+  if(!cfg.url||!cfg.anonKey||!window.supabase){
+    console.error("No se pudo iniciar Supabase. Revisa supabase-config.js.");
+    return;
+  }
+
   try{
     const client=window.supabase.createClient(cfg.url,cfg.anonKey);
-    const {data,error}=await client.from("gallery")
+
+    const {data,error}=await client
+      .from("gallery")
       .select("title,description,image_path,placement,created_at")
       .eq("is_published",true)
       .in("placement",["hero","impact"])
       .order("created_at",{ascending:false});
+
     if(error) throw error;
-    const publicUrl=path=>client.storage.from("puntaditas-galeria").getPublicUrl(path).data.publicUrl;
-    const hero=(data||[]).find(x=>x.placement==="hero");
-    if(hero){const img=document.querySelector(".hero-photo");if(img)img.src=publicUrl(hero.image_path);}
-    const history=(data||[]).filter(x=>x.placement==="impact");
-    const container=document.getElementById("campaign-history");
-    if(container && history.length){
-      container.innerHTML=history.map(x=>{
-        const title=String(x.title||"Campaña").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-        const description=String(x.description||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-        const date=x.created_at?new Date(x.created_at).toLocaleDateString("es-CL",{year:"numeric",month:"long"}):"";
-        return `<article class="history-card"><img src="${publicUrl(x.image_path)}" alt="${title}" loading="lazy"><div class="history-body">${date?`<span class="history-date">${date}</span>`:""}<h3>${title}</h3>${description?`<p>${description}</p>`:""}</div></article>`;
-      }).join("");
+
+    console.log("Fotografías publicadas recibidas:",data);
+
+    function publicUrl(path){
+      if(!path) return null;
+
+      const {data:storageData}=client.storage
+        .from("puntaditas-galeria")
+        .getPublicUrl(path);
+
+      return storageData?.publicUrl||null;
     }
-  }catch(e){console.warn("No se pudieron cargar las fotografías publicadas.",e);}
+
+    /* PORTADA */
+    const hero=(data||[]).find(
+      item=>item.placement==="hero"&&item.image_path
+    );
+
+    const heroImg=document.querySelector(".hero-photo");
+
+    if(hero&&heroImg){
+      const fallback=heroImg.src;
+      const imageUrl=publicUrl(hero.image_path);
+
+      if(imageUrl){
+        heroImg.style.display="block";
+
+        heroImg.onerror=()=>{
+          console.error("No se pudo cargar la imagen de portada:",imageUrl);
+          heroImg.onerror=null;
+          heroImg.src=fallback;
+        };
+
+        heroImg.src=imageUrl;
+      }
+    }else{
+      console.warn("No se encontró una portada publicada en Supabase.");
+    }
+
+    /* HISTORIAL DE CAMPAÑAS */
+    const history=(data||[]).filter(
+      item=>item.placement==="impact"&&item.image_path
+    );
+
+    const container=document.getElementById("campaign-history");
+
+    if(!container) return;
+
+    if(!history.length){
+      container.innerHTML="";
+      console.warn("No hay fotografías de impacto publicadas.");
+      return;
+    }
+
+    function escapeHTML(value){
+      return String(value||"").replace(/[&<>"']/g,char=>({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+      }[char]));
+    }
+
+    container.innerHTML=history.map(item=>{
+      const title=escapeHTML(item.title||"Campaña");
+      const description=escapeHTML(item.description||"");
+      const imageUrl=publicUrl(item.image_path);
+
+      const date=item.created_at
+        ?new Date(item.created_at).toLocaleDateString("es-CL",{
+          year:"numeric",
+          month:"long"
+        })
+        :"";
+
+      return `
+        <article class="card history-card">
+          <img
+            src="${imageUrl||""}"
+            alt="${title}"
+            loading="lazy"
+            onerror="this.style.display='none'; console.error('Error al cargar fotografía:',this.src)"
+          >
+          <div class="history-body">
+            ${date?`<span class="history-date">${date}</span>`:""}
+            <h3>${title}</h3>
+            ${description?`<p>${description}</p>`:""}
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    console.log("Historial de campañas cargado:",history.length);
+
+  }catch(error){
+    console.error("Error al cargar las fotografías de Supabase:",error);
+  }
+
 })();
 
+/* =========================================================
+   CAMPAÑA COMPARTIDA
+   ========================================================= */
 (async function loadSharedCampaign(){
+
   const cfg=window.PUNTADITAS_SUPABASE||{};
+
   if(!cfg.url||!cfg.anonKey||!window.supabase) return;
+
   try{
     const client=window.supabase.createClient(cfg.url,cfg.anonKey);
-    const {data,error}=await client.rpc('public_jar');
+
+    const {data,error}=await client.rpc("public_jar");
+
     if(error) throw error;
-    if(data && data.meta){
+
+    if(data&&data.meta){
       const h={},t={};
-      (data.items||[]).forEach(r=>{(r.t==='heart'?h:t)[r.c]=Number(r.q)||0;});
-      const z={rosa:0,rojo:0,lila:0,celeste:0,menta:0,amarillo:0,durazno:0,blanco:0};
-      applyCampaignData({meta:data.meta,corazones:{...z,...h},tutitos:{...z,...t}});
+
+      (data.items||[]).forEach(r=>{
+        (r.t==="heart"?h:t)[r.c]=Number(r.q)||0;
+      });
+
+      const z={
+        rosa:0,rojo:0,lila:0,celeste:0,
+        menta:0,amarillo:0,durazno:0,blanco:0
+      };
+
+      applyCampaignData({
+        meta:data.meta,
+        corazones:{...z,...h},
+        tutitos:{...z,...t}
+      });
     }
-  }catch(e){console.warn('No se pudo cargar la campaña compartida; se muestran datos de respaldo.',e);}
+
+  }catch(e){
+    console.warn(
+      "No se pudo cargar la campaña compartida; se muestran datos de respaldo.",
+      e
+    );
+  }
+
 })();
 </script>
 </body>
