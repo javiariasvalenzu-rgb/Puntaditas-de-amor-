@@ -155,9 +155,76 @@ $('uploadPhoto').onclick=async()=>{
 
   await loadGallery();
 };
-async function loadGallery(){const {data,error}=await db.from('gallery').select('*').order('created_at',{ascending:false}).limit(50);if(error)throw error;
- $('galleryList').innerHTML='<div class="grid">'+data.map(x=>`<article><img class="thumb" src="${safe(db.storage.from(BUCKET).getPublicUrl(x.image_path).data.publicUrl)}" alt=""><strong>${safe(x.title)}</strong><p>${x.is_published?'Publicada':'Privada'}</p><button class="btn alt" data-pub="${x.id}" data-value="${!x.is_published}">${x.is_published?'Ocultar':'Publicar'}</button></article>`).join('')+'</div>';
- document.querySelectorAll('[data-pub]').forEach(b=>b.onclick=async()=>{const {error}=await db.from('gallery').update({is_published:b.dataset.value==='true'}).eq('id',b.dataset.pub);status(error?error.message:'Estado actualizado.');await loadGallery()})}
+async function loadGallery(){
+  const {data,error}=await db.from('gallery')
+    .select('*')
+    .order('created_at',{ascending:false})
+    .limit(100);
+
+  if(error)throw error;
+
+  const labels={
+    hero:'Portada',
+    impact:'Nuestro impacto',
+    gallery:'Galería general'
+  };
+
+  $('galleryList').innerHTML='<div class="grid">'+data.map(x=>{
+    const url=db.storage.from(BUCKET).getPublicUrl(x.image_path).data.publicUrl;
+
+    return `
+      <article class="card" style="padding:14px">
+        <img class="thumb" style="width:100%;height:150px"
+          src="${safe(url)}" alt="">
+        <strong>${safe(x.title)}</strong>
+        <p>${safe(x.description||'Sin descripción')}</p>
+        <p><strong>Ubicación:</strong> ${labels[x.placement]||'Galería general'}</p>
+        <p>${x.is_published?'Publicada':'Privada'}</p>
+        <button class="btn alt"
+          data-pub="${safe(x.id)}"
+          data-value="${!x.is_published}">
+          ${x.is_published?'Ocultar':'Publicar'}
+        </button>
+      </article>`;
+  }).join('')+'</div>';
+
+  document.querySelectorAll('[data-pub]').forEach(b=>{
+    b.onclick=async()=>{
+      const id=b.dataset.pub;
+      const publish=b.dataset.value==='true';
+
+      const {data:item,error:readError}=await db.from('gallery')
+        .select('placement')
+        .eq('id',id)
+        .single();
+
+      if(readError){
+        status('Error: '+readError.message);
+        return;
+      }
+
+      // Evita que existan dos portadas publicadas.
+      if(publish && item.placement==='hero'){
+        const {error:hideError}=await db.from('gallery')
+          .update({is_published:false})
+          .eq('placement','hero')
+          .eq('is_published',true);
+
+        if(hideError){
+          status('Error al actualizar la portada: '+hideError.message);
+          return;
+        }
+      }
+
+      const {error}=await db.from('gallery')
+        .update({is_published:publish})
+        .eq('id',id);
+
+      status(error?'Error: '+error.message:'Estado actualizado.');
+      await loadGallery();
+    };
+  });
+}
 async function loadVolunteers(){const {data,error}=await db.from('volunteer_applications').select('*').order('created_at',{ascending:false}).limit(100);if(error)throw error;
  $('volunteerList').innerHTML=table(['Fecha','Nombre','Correo','Interés','Estado'],data.map(x=>[new Date(x.created_at).toLocaleDateString('es-CL'),x.full_name,x.email,x.participation_type||'—',x.status]))}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!=='tab-'+b.dataset.tab))});
