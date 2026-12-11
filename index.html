@@ -378,13 +378,13 @@ textarea{min-height:110px;resize:vertical}
     </div>
     <form class="card form-card" id="contactForm">
       <h3>Envíanos un mensaje</h3>
-      <p class="muted" style="font-size:.88rem">Formulario de demostración. Aún no envía ni almacena información.</p>
+      <p class="muted" style="font-size:.88rem">Tus datos se usan solo para responderte. Por favor no incluyas información clínica ni de familias atendidas.</p>
       <div class="form-grid">
         <div class="field"><label for="name">Nombre</label><input id="name" name="name" autocomplete="name" required></div>
         <div class="field"><label for="email">Correo electrónico</label><input id="email" name="email" type="email" autocomplete="email" required></div>
         <div class="field full"><label for="reason">Motivo del contacto</label><select id="reason" name="reason" required><option value="">Selecciona una opción</option><option>Quiero ser voluntaria/o</option><option>Quiero donar materiales</option><option>Represento a una institución</option><option>Quiero hacer una consulta</option><option>Otro</option></select></div>
         <div class="field full"><label for="message">Mensaje</label><textarea id="message" name="message" required></textarea></div>
-        <div class="field full"><button class="btn btn-primary" type="submit">Preparar mensaje</button><p class="form-status" id="formStatus" role="status"></p></div>
+        <div class="field full"><button class="btn btn-primary" type="submit">Enviar mensaje</button><p class="form-status" id="formStatus" role="status"></p></div>
       </div>
     </form>
   </div>
@@ -483,11 +483,28 @@ navLinks.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{
   menuToggle.setAttribute("aria-expanded","false");
 }));
 
-/* Formulario demostrativo: todavía no envía ni almacena datos. */
-document.getElementById("contactForm").addEventListener("submit",event=>{
+/* Formulario de contacto: guarda la solicitud en Supabase (tabla volunteer_applications). */
+document.getElementById("contactForm").addEventListener("submit",async event=>{
   event.preventDefault();
-  document.getElementById("formStatus").textContent=
-    "Este formulario es una maqueta y aún no envía información. Se conectará al sistema de contacto en una siguiente etapa.";
+  const form=event.target, st=document.getElementById("formStatus"), btn=form.querySelector("button[type=submit]");
+  const cfg=window.PUNTADITAS_SUPABASE||{};
+  if(!cfg.url||!cfg.anonKey||!window.supabase){st.textContent="No pudimos enviar el mensaje en este momento. Escríbenos por Instagram.";return;}
+  btn.disabled=true; st.textContent="Enviando…";
+  try{
+    const client=window.supabase.createClient(cfg.url,cfg.anonKey);
+    const {error}=await client.from("volunteer_applications").insert({
+      full_name:form.name.value.trim(),
+      email:form.email.value.trim(),
+      participation_type:form.reason.value,
+      message:form.message.value.trim()||null
+    });
+    if(error) throw error;
+    form.reset();
+    st.textContent="¡Gracias! Recibimos tu mensaje y te responderemos pronto.";
+  }catch(e){
+    console.warn(e);
+    st.textContent="No pudimos enviar el mensaje. Inténtalo de nuevo o escríbenos por Instagram.";
+  }finally{btn.disabled=false;}
 });
 document.getElementById("year").textContent=new Date().getFullYear();
 (async function loadSharedCampaign(){
