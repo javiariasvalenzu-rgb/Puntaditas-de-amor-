@@ -174,8 +174,9 @@ async function loadGallery(){
 
     return `
       <article class="card" style="padding:14px">
-        <img class="thumb" style="width:100%;height:150px"
-          src="${safe(url)}" alt="">
+        <img class="thumb"
+  style="width:100%;height:220px;object-fit:contain;background:#fff8f5"
+  src="${safe(url)}" alt="">
         <strong>${safe(x.title)}</strong>
         <p>${safe(x.description||'Sin descripción')}</p>
         <p><strong>Ubicación:</strong> ${labels[x.placement]||'Galería general'}</p>
