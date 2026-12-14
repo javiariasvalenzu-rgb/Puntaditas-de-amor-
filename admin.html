@@ -1,5 +1,3 @@
-Admin
- · HTML
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff8f5"><title>Administración | Puntaditas de Amor</title><style>
 :root{--bg:#fff8f5;--ink:#49363d;--muted:#806d74;--line:#eadde1;--rose:#d85a7a;--rose2:#a44a68;--lav:#eee5f0;--sage:#edf2ec;--ok:#56745c}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 system-ui,Arial,sans-serif}
 h1,h2,h3{font-family:Georgia,serif;font-weight:500;margin:0}h2{font-size:1.5rem;margin-bottom:4px}.muted{color:var(--muted)}.hidden{display:none!important}
@@ -65,7 +63,7 @@ async function requireAdmin(){
  const {data:{session:s}}=await db.auth.getSession();
  if(!s){$('loginCard').classList.remove('hidden');$('app').classList.add('hidden');return}
  const {data,error}=await db.from('profiles').select('role').eq('id',s.user.id).maybeSingle();
- if(error||!data||!['admin','editor'].includes(data.role)){await db.auth.signOut();status('Esta cuenta no está autorizada. Pide que la habiliten como equipo.','loginStatus');return}
+ if(error||!data||!['admin','editor'].includes(data.role)){await db.auth.signOut();status(error?'No se pudo leer tu perfil: '+error.message:'Esta cuenta no tiene rol admin o editor en la tabla profiles.','loginStatus');return}
  role=data.role;$('who').textContent=s.user.email+' · '+(role==='admin'?'Coordinación':'Equipo');
  $('loginCard').classList.add('hidden');$('app').classList.remove('hidden');build();await loadAll();
 }
@@ -144,6 +142,7 @@ async function loadGallery(){
   const {error}=await db.from('gallery').update({is_published:publish}).eq('id',id);status(error?'Error: '+error.message:'Estado actualizado.');await loadGallery();
  });
 }
-$('login').onclick=async()=>{status('Ingresando…','loginStatus');const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){status('Correo o contraseña incorrectos.','loginStatus');return}await requireAdmin()};
+$('login').onclick=async()=>{status('Ingresando…','loginStatus');const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){status('No se pudo ingresar: '+error.message,'loginStatus');return}await requireAdmin()};
 $('logout').onclick=async()=>{await db.auth.signOut();location.reload()};
+addEventListener('error',e=>{$('loginCard').classList.remove('hidden');status('Error en la página: '+e.message,'loginStatus')});
 if(!cfg.url||!cfg.anonKey||!window.supabase){status('Falta completar supabase-config.js.','loginStatus');$('login').disabled=true}else{db=window.supabase.createClient(cfg.url,cfg.anonKey);requireAdmin()}
