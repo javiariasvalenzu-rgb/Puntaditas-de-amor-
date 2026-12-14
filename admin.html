@@ -1,235 +1,215 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff8f5"><title>Administración | Puntaditas de Amor</title><style>
-:root{--bg:#fff8f5;--ink:#49363d;--muted:#806d74;--line:#eadde1;--rose:#d85a7a;--lav:#eee5f0;--sage:#edf2ec;--white:#fff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Arial,sans-serif}.wrap{width:min(1050px,calc(100% - 30px));margin:32px auto 70px}header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}h1,h2{font-family:Georgia,serif;font-weight:500}h1{font-size:clamp(2rem,5vw,3rem);margin:5px 0}h2{font-size:1.45rem;margin:0 0 12px}.muted{color:var(--muted)}.eyebrow{color:#a44a68;font-size:.75rem;font-weight:bold;letter-spacing:.13em;text-transform:uppercase}.card{background:white;border:1px solid var(--line);border-radius:20px;padding:22px;margin:17px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.fields{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.field label{display:block;font-weight:700;font-size:.85rem;margin:0 0 5px}.field input,.field select,.field textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}.field textarea{min-height:78px}.btn{border:0;border-radius:999px;padding:11px 17px;background:var(--rose);color:#fff;font-weight:700;cursor:pointer}.btn.alt{background:var(--lav);color:#6d5876}.btn:disabled{opacity:.5;cursor:wait}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.notice{background:var(--sage);padding:13px 15px;border-radius:13px}.status{min-height:23px;color:#56745c;font-weight:700}.hidden{display:none!important}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}.tabs button{background:white;color:#6d5876;border:1px solid var(--line)}.tabs button.active{background:var(--lav)}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line);font-size:.9rem}.thumb{width:70px;height:55px;object-fit:cover;border-radius:8px}@media(max-width:680px){.grid{grid-template-columns:1fr}.fields{grid-template-columns:repeat(2,1fr)}.card{padding:16px}}
-</style></head><body><main class="wrap"><header><div><div class="eyebrow">Puntaditas de Amor · gestión privada</div><h1>Panel administrativo</h1><p class="muted">Información compartida del proyecto.</p></div><a href="index.html">Ver página pública ↗</a></header>
-<section id="loginCard" class="card"><h2>Acceso del equipo</h2><p class="muted">Ingresa con la cuenta autorizada en Supabase.</p><div class="grid"><div class="field"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password"></div></div><div class="actions"><button class="btn" id="login">Iniciar sesión</button></div><p id="loginStatus" class="status" role="status"></p></section>
-<div id="app" class="hidden"><div class="notice">Los cambios se guardan en la base de datos compartida. Evita registrar datos clínicos, información de familias o antecedentes sensibles.</div><div class="actions"><button class="btn alt" id="logout">Cerrar sesión</button></div><nav class="tabs"><button class="btn alt active" data-tab="campaign">Campaña</button><button class="btn alt" data-tab="inventory">Inventario</button><button class="btn alt" data-tab="donations">Donaciones</button><button class="btn alt" data-tab="expenses">Gastos</button><button class="btn alt" data-tab="gallery">Galería</button><button class="btn alt" data-tab="volunteers">Voluntariado</button></nav>
-<section id="tab-campaign" class="tab card"><h2>Campaña</h2><p class="muted">El frasco de la página pública se arma solo con las piezas registradas en Inventario para la campaña activa.</p><div class="grid"><div class="field"><label for="ctitle">Nombre de la campaña</label><input id="ctitle" maxlength="120"></div><div class="field"><label for="meta">Meta de piezas</label><input id="meta" type="number" min="1"></div><div class="field"><label for="cstatus">Estado</label><select id="cstatus"><option value="draft">Borrador</option><option value="active">Activa (se muestra en la web)</option><option value="completed">Finalizada</option><option value="archived">Archivada</option></select></div></div><div class="actions"><button class="btn" id="saveCampaign">Guardar campaña</button></div></section>
-<section id="tab-inventory" class="tab card hidden"><h2>Registrar movimiento de inventario</h2><div class="grid"><div class="field"><label>Tipo de pieza</label><select id="pieceType"><option value="heart">Corazón</option><option value="tutito">Tutito</option></select></div><div class="field"><label>Color</label><select id="pieceColor"></select></div><div class="field"><label>Cantidad</label><input id="pieceQty" type="number" min="1" value="1"></div><div class="field"><label>Fecha</label><input id="pieceDate" type="date"></div></div><div class="field"><label>Observación (sin datos personales)</label><input id="pieceNotes" maxlength="200"></div><div class="actions"><button class="btn" id="addInventory">Registrar entrada</button></div><div id="inventoryList" class="tablewrap"></div></section>
-<section id="tab-donations" class="tab card hidden"><h2>Registrar donación</h2><div class="grid"><div class="field"><label>Tipo</label><select id="donType"><option value="money">Monetaria</option><option value="materials">Materiales</option></select></div><div class="field"><label>Monto (solo donación monetaria, CLP)</label><input id="donAmount" type="number" min="0"></div><div class="field"><label>Descripción</label><input id="donDesc" maxlength="180" placeholder="Ej. aporte para compra de lana"></div><div class="field"><label>Fecha</label><input id="donDate" type="date"></div></div><div class="field"><label>Origen opcional (no publicar nombres sin autorización)</label><input id="donSource" maxlength="100"></div><div class="actions"><button class="btn" id="addDonation">Guardar donación</button></div><div id="donationList" class="tablewrap"></div></section>
-<section id="tab-expenses" class="tab card hidden"><h2>Registrar gasto</h2><div class="grid"><div class="field"><label>Monto (CLP)</label><input id="expAmount" type="number" min="0"></div><div class="field"><label>Descripción</label><input id="expDesc" maxlength="180"></div><div class="field"><label>Fecha</label><input id="expDate" type="date"></div></div><div class="actions"><button class="btn" id="addExpense">Guardar gasto</button></div><div id="expenseList" class="tablewrap"></div></section>
-<section id="tab-gallery" class="tab card hidden">
-  <h2>Administrar fotografías</h2>
-  <p class="muted">Sube fotografías autorizadas y selecciona dónde aparecerán en la página pública. Máximo 5 MB; JPG, PNG o WebP.</p>
-
-  <div class="grid">
-    <div class="field">
-      <label for="photoTitle">Título</label>
-      <input id="photoTitle" maxlength="100" placeholder="Ej. Primera entrega de tejidos">
-    </div>
-    <div class="field">
-      <label for="photoPlacement">Ubicación en la página</label>
-      <select id="photoPlacement">
-        <option value="gallery">Galería general</option>
-        <option value="hero">Fotografía de portada</option>
-        <option value="impact">Nuestro impacto (campañas anteriores)</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="photoDescription">Descripción</label>
-      <textarea id="photoDescription" maxlength="500" placeholder="Describe brevemente la fotografía o campaña."></textarea>
-    </div>
-    <div class="field">
-      <label for="photoFile">Archivo</label>
-      <input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp">
-    </div>
-  </div>
-
-  <label><input id="photoPublish" type="checkbox"> Publicar en la página</label>
-  <div class="actions">
-    <button class="btn" id="uploadPhoto">Subir fotografía</button>
-  </div>
-  <div id="galleryList" class="tablewrap"></div>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f5f7">
+<title>Panel de gestión | Puntaditas de Amor</title>
+<style>
+:root{--bg:#f7f5f7;--surface:#fff;--ink:#302a32;--muted:#817783;--line:#e9e3e9;--rose:#b85d7b;--rose-dark:#91435e;--rose-soft:#f7eaf0;--lilac:#eee9f4;--sage:#eaf1eb;--gold:#f5efdf;--shadow:0 8px 28px #3423330b;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}.muted{color:var(--muted)}.eyebrow{text-transform:uppercase;letter-spacing:.15em;font-size:10px;font-weight:800;color:var(--rose-dark)}
+.login-shell{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 15% 10%,#f5e9ef,transparent 35%),var(--bg)}
+.login-card{width:min(440px,100%);background:#fff;padding:34px;border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}
+.login-mark{width:48px;height:48px;border-radius:16px;background:var(--rose-soft);display:grid;place-items:center;color:var(--rose-dark);font-size:24px;margin-bottom:20px}
+h1,h2,h3,p{margin-top:0}h1{font-size:25px;letter-spacing:-.04em;margin:5px 0}h2{font-size:18px;letter-spacing:-.025em;margin:0 0 5px}h3{font-size:14px;margin:0 0 12px}
+.field{min-width:0}.field label{display:block;font-size:12px;font-weight:700;color:#655a66;margin:0 0 6px}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:11px;background:#fff;padding:10px 12px;color:var(--ink);outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--rose);box-shadow:0 0 0 3px #b85d7b18}.field textarea{min-height:82px;resize:vertical}
+.btn{border:0;border-radius:11px;background:var(--rose);color:white;padding:10px 15px;font-weight:750}.btn:hover{background:var(--rose-dark)}.btn.secondary{background:var(--lilac);color:#5d4e68}.btn.ghost{background:#fff;color:#635966;border:1px solid var(--line)}.btn.danger{background:#f9e9e9;color:#9d4444}.btn:disabled{opacity:.5;cursor:wait}
+.app-shell{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:246px;background:#fff;border-right:1px solid var(--line);padding:24px 15px;display:flex;flex-direction:column;z-index:5}.brand{display:flex;gap:11px;align-items:center;padding:0 9px 25px}.brand-icon{width:39px;height:39px;border-radius:13px;background:var(--rose-soft);display:grid;place-items:center;color:var(--rose-dark);font-size:20px}.brand strong{display:block;font-family:Georgia,serif;font-size:16px}.brand small{color:var(--muted);font-size:10px}
+.nav-label{padding:14px 10px 7px;color:#a397a4;font-size:9px;letter-spacing:.15em;font-weight:800;text-transform:uppercase}.nav{display:grid;gap:4px}.nav button{border:0;background:transparent;text-align:left;padding:10px 12px;border-radius:11px;color:#6e6470;font-weight:650;display:flex;align-items:center;gap:11px}.nav button:hover,.nav button.active{background:var(--rose-soft);color:var(--rose-dark)}.nav .ico{width:18px;text-align:center;font-size:15px}.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding:15px 8px 0}.user-mini{font-size:12px;overflow-wrap:anywhere;margin-bottom:12px}
+.main{margin-left:246px;padding:28px clamp(18px,3vw,44px) 60px;max-width:1600px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:25px}.topbar p{margin:4px 0 0;color:var(--muted)}.top-actions{display:flex;gap:8px;align-items:center}.page{display:none}.page.active{display:block}.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin:0 0 18px}.page-head p{margin:3px 0 0;color:var(--muted)}
+.notice{background:var(--sage);border:1px solid #dce8dd;border-radius:13px;padding:12px 15px;color:#536b58;margin-bottom:18px;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:17px 0}.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:var(--shadow)}.stat .label{font-size:11px;color:var(--muted);font-weight:650}.stat .value{font-size:27px;font-weight:800;letter-spacing:-.05em;margin:4px 0}.stat .sub{font-size:11px;color:var(--muted)}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin:0 0 16px}.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.span2{grid-column:span 2}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.progress{height:10px;background:#f0eaf0;border-radius:99px;overflow:hidden;margin:12px 0 7px}.progress>span{display:block;height:100%;background:linear-gradient(90deg,#c36b88,#d99bb0);border-radius:99px}
+.pill{display:inline-flex;align-items:center;border-radius:99px;padding:4px 9px;font-size:10px;font-weight:750;background:var(--lilac);color:#665774}.pill.green{background:#e8f2e9;color:#4d7654}.pill.amber{background:#f7f0df;color:#8a6c2d}.pill.red{background:#f8e8e8;color:#984f4f}
+.table-tools{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.table-tools input,.table-tools select{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;min-width:160px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;min-width:560px}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);font-size:12px;white-space:nowrap}th{background:#faf8fa;color:#766b78;font-size:10px;text-transform:uppercase;letter-spacing:.07em}tr:last-child td{border-bottom:0}.empty{padding:22px;text-align:center;color:var(--muted)}
+.module-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.module-card{border:1px solid var(--line);border-radius:14px;padding:15px;background:#fff}.module-card .symbol{font-size:20px;margin-bottom:8px}.module-card p{font-size:12px;color:var(--muted);margin:4px 0 0}
+.status{min-height:22px;color:#53745a;font-size:12px;font-weight:700;margin:12px 0}.thumb{width:100%;height:180px;object-fit:contain;background:#faf7f8;border-radius:10px}.gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.gallery-item{border:1px solid var(--line);border-radius:14px;padding:12px}.subtle{font-size:11px;color:var(--muted)}.role-note{font-size:11px;color:var(--muted);padding:9px 10px;background:#faf8fa;border-radius:10px}
+@media(max-width:1000px){.sidebar{width:205px}.main{margin-left:205px}.stats{grid-template-columns:repeat(2,1fr)}.fields{grid-template-columns:repeat(2,1fr)}.module-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.sidebar{position:static;width:auto;height:auto;padding:12px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:3px 8px 12px}.nav{display:flex;overflow:auto}.nav-label,.side-bottom{display:none}.nav button{white-space:nowrap;padding:9px}.main{margin:0;padding:20px 14px 45px}.topbar{align-items:flex-start}.topbar p{font-size:12px}.grid{grid-template-columns:1fr}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{gap:8px}.stat{padding:13px}.stat .value{font-size:22px}.gallery-grid,.module-grid{grid-template-columns:1fr}.page-head{align-items:flex-start;flex-direction:column}.span2{grid-column:span 2}}
+</style>
+</head>
+<body>
+<section id="loginView" class="login-shell">
+ <div class="login-card"><div class="login-mark">♡</div><div class="eyebrow">Puntaditas de Amor · gestión privada</div><h1>Panel de administración</h1><p class="muted">Acceso exclusivo para integrantes autorizadas del equipo.</p>
+  <div class="field" style="margin:20px 0 12px"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="username"></div>
+  <div class="field"><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password"></div>
+  <div class="actions"><button class="btn" id="login">Iniciar sesión</button></div><p id="loginStatus" class="status" role="status"></p>
+ </div>
 </section>
-<section id="tab-volunteers" class="tab card hidden"><h2>Solicitudes de voluntariado</h2><p class="muted">Solo se muestran al equipo autorizado. Utiliza los datos únicamente para responder a la solicitud.</p><div id="volunteerList" class="tablewrap"></div></section><p id="appStatus" class="status" role="status"></p></div></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script>
-const cfg=window.PUNTADITAS_SUPABASE||{};const $=id=>document.getElementById(id);
-const colors={rosa:'Rosa',rojo:'Rojo',lila:'Lila',celeste:'Celeste',menta:'Menta',amarillo:'Amarillo',durazno:'Durazno',blanco:'Blanco'};
-let db,session,campId=null;const BUCKET='puntaditas-galeria';const today=()=>new Date().toISOString().slice(0,10);
-const status=(m,w='appStatus')=>{$(w).textContent=m};
+<div id="appView" class="app-shell hidden">
+ <aside class="sidebar">
+  <div class="brand"><div class="brand-icon">♡</div><div><strong>Puntaditas de Amor</strong><small>Panel de gestión</small></div></div>
+  <div class="nav-label">Principal</div><nav class="nav">
+   <button class="active" data-page="dashboard"><span class="ico">▦</span>Resumen</button>
+   <button data-page="campaign"><span class="ico">♡</span>Campañas</button>
+   <button data-page="inventory"><span class="ico">▤</span>Registro de tejidos</button>
+   <button data-page="donations"><span class="ico">＋</span>Aportes monetarios</button>
+   <button data-page="expenses"><span class="ico">↗</span>Gastos</button>
+   <button data-page="quality"><span class="ico">✓</span>Control de calidad</button>
+   <button data-page="deliveries"><span class="ico">⌂</span>Entregas</button>
+  </nav>
+  <div class="nav-label">Comunidad y difusión</div><nav class="nav">
+   <button data-page="volunteers"><span class="ico">♧</span>Equipo y postulaciones</button>
+   <button data-page="alliances"><span class="ico">⌕</span>Alianzas y lana</button>
+   <button data-page="social"><span class="ico">◎</span>Redes sociales</button>
+   <button data-page="design"><span class="ico">✎</span>Diseño y archivos</button>
+   <button data-page="tasks"><span class="ico">☷</span>Tareas y calendario</button>
+   <button data-page="inquiries"><span class="ico">✉</span>Consultas</button>
+   <button data-page="gallery"><span class="ico">▧</span>Galería pública</button>
+  </nav>
+  <div class="side-bottom"><div class="user-mini muted" id="userEmail"></div><button class="btn ghost" id="logout" style="width:100%">Cerrar sesión</button></div>
+ </aside>
+ <main class="main">
+  <header class="topbar"><div><div class="eyebrow" id="todayLabel">GESTIÓN DEL PROYECTO</div><h1 id="pageTitle">Resumen general</h1><p>Organización, seguimiento y registro de Puntaditas de Amor.</p></div><div class="top-actions"><a href="index.html" class="btn ghost" style="text-decoration:none">Ver web pública ↗</a></div></header>
+  <div class="notice">Registra únicamente datos mínimos de contacto. No almacenes información de las familias receptoras ni antecedentes clínicos. Los aportes monetarios y datos del equipo requieren permisos restringidos mediante RLS.</div>
+  <section class="page active" id="page-dashboard">
+   <div class="page-head"><div><h2>Estado del proyecto</h2><p>Indicadores de la campaña y actividad reciente.</p></div><span class="pill green" id="activeCampaignBadge">Campaña activa</span></div>
+   <div class="stats">
+    <article class="stat"><div class="label">Piezas registradas</div><div class="value" id="statPieces">—</div><div class="sub" id="statGoal">Meta: 200 piezas</div></article>
+    <article class="stat"><div class="label">Corazones</div><div class="value" id="statHearts">—</div><div class="sub">Unidades registradas</div></article>
+    <article class="stat"><div class="label">Cuadraditos / tutitos</div><div class="value" id="statSquares">—</div><div class="sub">Unidades registradas</div></article>
+    <article class="stat"><div class="label">Saldo disponible</div><div class="value" id="statBalance">—</div><div class="sub">Aportes menos gastos</div></article>
+   </div>
+   <div class="card"><div class="card-head"><div><h2>Avance hacia la meta</h2><p class="muted subtle">Piezas registradas en la campaña seleccionada.</p></div><strong id="progressText">—</strong></div><div class="progress"><span id="progressBar" style="width:0%"></span></div><div class="subtle" id="progressCaption"></div></div>
+   <div class="grid"><div class="card"><div class="card-head"><h2>Actividad pendiente</h2></div><div id="dashboardPending" class="muted subtle">Los módulos de seguimiento se habilitan al configurar la base de datos.</div></div><div class="card"><div class="card-head"><h2>Accesos rápidos</h2></div><div class="actions"><button class="btn" data-go="inventory">Registrar tejidos</button><button class="btn secondary" data-go="donations">Registrar aporte</button><button class="btn secondary" data-go="volunteers">Ver postulaciones</button></div></div></div>
+  </section>
+  <section class="page" id="page-campaign">
+   <div class="page-head"><div><h2>Campañas</h2><p>Conserva el historial y administra la campaña vigente.</p></div></div>
+   <div class="card"><div class="fields"><div class="field span2"><label for="ctitle">Nombre de campaña</label><input id="ctitle" maxlength="120"></div><div class="field"><label for="meta">Meta de piezas</label><input id="meta" type="number" min="1"></div><div class="field"><label for="cstatus">Estado</label><select id="cstatus"><option value="draft">Borrador</option><option value="active">Activa</option><option value="completed">Finalizada</option><option value="archived">Archivada</option></select></div></div><div class="actions"><button class="btn" id="saveCampaign">Guardar campaña</button></div></div>
+   <div class="card"><div class="card-head"><h2>Historial de campañas</h2></div><div id="campaignList" class="tablewrap"></div></div>
+  </section>
+  <section class="page" id="page-inventory">
+   <div class="page-head"><div><h2>Registro de tejidos</h2><p>Entradas de piezas y materiales asociados a cada campaña.</p></div></div>
+   <div class="card"><div class="fields"><div class="field"><label>Tipo de pieza</label><select id="pieceType"><option value="heart">Corazón</option><option value="tutito">Cuadradito / tutito</option><option value="yarn">Lana</option></select></div><div class="field"><label>Color</label><select id="pieceColor"></select></div><div class="field"><label>Cantidad</label><input id="pieceQty" type="number" min="1" value="1"></div><div class="field"><label>Fecha de recepción</label><input id="pieceDate" type="date"></div><div class="field"><label>Nombre o alias (opcional)</label><input id="pieceDonor" maxlength="100" placeholder="Solo si es necesario"></div><div class="field"><label>Tamaño (opcional)</label><input id="pieceSize" maxlength="60" placeholder="Ej. 10 × 10 cm"></div><div class="field span2"><label>Observación</label><input id="pieceNotes" maxlength="200"></div></div><div class="actions"><button class="btn" id="addInventory">Registrar entrada</button><button class="btn ghost" id="exportInventory">Exportar CSV</button></div></div>
+   <div class="card"><div class="card-head"><h2>Movimientos registrados</h2></div><div class="table-tools"><input id="inventorySearch" placeholder="Buscar por tipo, color o nota…"></div><div id="inventoryList" class="tablewrap"></div></div>
+  </section>
+  <section class="page" id="page-donations">
+   <div class="page-head"><div><h2>Aportes</h2><p>Registro financiero de acceso restringido.</p></div><span class="pill amber">Solo coordinación</span></div>
+   <div class="card"><div class="fields"><div class="field"><label>Tipo</label><select id="donType"><option value="money">Monetaria</option><option value="materials">Materiales</option></select></div><div class="field"><label>Monto (CLP)</label><input id="donAmount" type="number" min="0"></div><div class="field"><label>Fecha</label><input id="donDate" type="date"></div><div class="field"><label>Medio de pago</label><select id="donMethod"><option value="">No especificado</option><option>Transferencia</option><option>Efectivo</option><option>Otro</option></select></div><div class="field span2"><label>Descripción</label><input id="donDesc" maxlength="180" placeholder="Ej. aporte para compra de lana"></div><div class="field"><label>Aportante (opcional)</label><input id="donSource" maxlength="100"></div><div class="field"><label>Comprobante (URL opcional)</label><input id="donReceipt" maxlength="500"></div></div><div class="actions"><button class="btn" id="addDonation">Guardar aporte</button><button class="btn ghost" id="exportDonations">Exportar CSV</button></div><div id="donationList" class="tablewrap" style="margin-top:15px"></div></div>
+  </section>
+  <section class="page" id="page-expenses"><div class="page-head"><div><h2>Gastos</h2><p>Seguimiento de lana, materiales y otros gastos del proyecto.</p></div></div><div class="card"><div class="fields"><div class="field"><label>Monto (CLP)</label><input id="expAmount" type="number" min="0"></div><div class="field"><label>Descripción</label><input id="expDesc" maxlength="180"></div><div class="field"><label>Fecha</label><input id="expDate" type="date"></div></div><div class="actions"><button class="btn" id="addExpense">Guardar gasto</button><button class="btn ghost" id="exportExpenses">Exportar CSV</button></div><div id="expenseList" class="tablewrap" style="margin-top:15px"></div></div></section>
+  <section class="page" id="page-quality"><div class="page-head"><div><h2>Control de calidad</h2><p>Registro de revisiones por pieza y retroalimentación.</p></div></div><div class="card"><div class="role-note">Este módulo requiere aplicar la migración SQL incluida y habilitar permisos RLS antes de usarlo con información real.</div><div class="fields" style="margin-top:14px"><div class="field"><label>ID de pieza / registro</label><input id="qualityItem" placeholder="ID de inventario"></div><div class="field"><label>Resultado</label><select id="qualityStatus"><option value="approved">Aprobada</option><option value="correction">Por corregir</option><option value="rejected">Rechazada</option></select></div><div class="field"><label>Revisora</label><input id="qualityReviewer" maxlength="100"></div><div class="field"><label>Comentario</label><input id="qualityComment" maxlength="500"></div></div><div class="actions"><button class="btn" id="saveQuality">Guardar revisión</button></div><div id="qualityList" class="tablewrap" style="margin-top:15px"></div></div></section>
+  <section class="page" id="page-deliveries"><div class="page-head"><div><h2>Entregas</h2><p>Fechas, institución receptora, piezas y actas.</p></div></div><div class="card"><div class="fields"><div class="field"><label>Nombre de entrega</label><input id="deliveryTitle" maxlength="120"></div><div class="field"><label>Fecha</label><input id="deliveryDate" type="date"></div><div class="field"><label>Hospital / institución</label><input id="deliveryPlace" maxlength="160"></div><div class="field"><label>Cantidad de piezas</label><input id="deliveryQty" type="number" min="0"></div><div class="field span2"><label>Enlace a acta o fotografías</label><input id="deliveryLink" maxlength="500"></div><div class="field span2"><label>Notas</label><input id="deliveryNotes" maxlength="500"></div></div><div class="actions"><button class="btn" id="saveDelivery">Registrar entrega</button></div><div id="deliveryList" class="tablewrap" style="margin-top:15px"></div></div></section>
+  <section class="page" id="page-volunteers"><div class="page-head"><div><h2>Equipo y postulaciones</h2><p>Ingreso, inducción y seguimiento del voluntariado.</p></div></div><div class="card"><div class="card-head"><h2>Solicitudes recibidas</h2></div><div id="volunteerList" class="tablewrap"></div></div><div class="card"><div class="card-head"><h2>Directorio interno del equipo</h2><span class="pill amber">Coordinación general / voluntariado</span></div><div class="fields"><div class="field"><label>Nombre o alias</label><input id="teamName" maxlength="100"></div><div class="field"><label>Contacto</label><input id="teamContact" maxlength="160"></div><div class="field"><label>Rol</label><select id="teamRole"><option>Tejedora</option><option>Tejedora guía</option><option>Coordinación</option><option>Redes sociales</option><option>Diseño</option><option>Control de calidad</option><option>Alianzas</option><option>Voluntariado</option></select></div><div class="field"><label>Horas semanales ofrecidas</label><input id="teamHours" type="number" min="0" max="80"></div><div class="field"><label>Fecha de ingreso</label><input id="teamSince" type="date"></div><div class="field"><label>Estado</label><select id="teamStatus"><option>Activa</option><option>En pausa</option><option>Retirada</option></select></div></div><div class="actions"><button class="btn" id="saveTeam">Guardar integrante</button></div><div id="teamList" class="tablewrap" style="margin-top:15px"></div></div></section>
+  <section class="page" id="page-alliances"><div class="page-head"><div><h2>Alianzas y búsqueda de lana</h2><p>Directorio de contactos y próximos seguimientos.</p></div></div><div class="card"><div class="fields"><div class="field"><label>Organización / tienda</label><input id="allianceName" maxlength="160"></div><div class="field"><label>Tipo</label><select id="allianceType"><option>Tienda</option><option>Agrupación</option><option>Centro de estudiantes</option><option>Unidad académica</option><option>Otra</option></select></div><div class="field"><label>Contacto</label><input id="allianceContact" maxlength="160"></div><div class="field"><label>Estado</label><select id="allianceStatus"><option>Por contactar</option><option>Contactado</option><option>Respondió</option><option>Confirmado</option></select></div><div class="field"><label>Responsable</label><input id="allianceOwner" maxlength="100"></div><div class="field"><label>Próximo seguimiento</label><input id="allianceFollow" type="date"></div><div class="field span2"><label>Notas de conversación</label><input id="allianceNotes" maxlength="500"></div></div><div class="actions"><button class="btn" id="saveAlliance">Guardar contacto</button></div><div id="allianceList" class="tablewrap" style="margin-top:15px"></div></div></section>
+  <section class="page" id="page-social"><div class="page-head"><div><h2>Redes sociales</h2><p>Planificación editorial y seguimiento de publicaciones.</p></div></div><div class="card"><div class="fields"><div class="field"><label>Publicación</label><input id="socialTitle" maxlength="160"></div><div class="field"><label>Fecha prevista</label><input id="socialDate" type="date"></div><div class="field"><label>Estado</label><select id="socialStatus"><option>Idea</option><option>En diseño</option><option>Programada</option><option>Publicada</option></select></div><div class="field"><label>Responsable</label><input id="socialOwner" maxlength="100"></div><div class="field span2"><label>Texto / enlace / hashtags</label><textarea id="socialCopy" maxlength="2000"></textarea></div></div><div class="actions"><button class="btn" id="saveSocial">Guardar publicación</button></div><div id="socialList" class="tablewrap" style="margin-top:15px"></div></div></section>
+  <section class="page" id="page-design"><div class="page-head"><div><h2>Diseño y biblioteca</h2><p>Solicitudes de piezas gráficas y enlaces a recursos compartidos.</p></div></div><div class="card"><div class="fields"><div class="field"><label>Solicitud</label><input id="designTitle" maxlength="160"></div><div class="field"><label>Formato</label><select id="designType"><option>Afiche</option><option>Plantilla</option><option>Video</option><option>Historia</option><option>Otro</option></select></div><div class="field"><label>Encargada</label><input id="designOwner" maxlength="100"></div><div class="field"><label>Fecha límite</label><input id="designDate" type="date"></div><div class="field"><label>Estado</label><select id="designStatus"><option>Pendiente</option><option>En diseño</option><option>Para revisión</option><option>Listo</option></select></div><div class="field"><label>Enlace a archivo</label><input id="designLink" maxlength="500"></div></div><div class="actions"><button class="btn" id="saveDesign">Guardar solicitud</button></div><div id="designList" class="tablewrap" style="margin-top:15px"></div></div></section>
+  <section class="page" id="page-tasks"><div class="page-head"><div><h2>Tareas y calendario</h2><p>Responsables, fechas y estado del trabajo.</p></div></div><div class="card"><div class="fields"><div class="field span2"><label>Tarea</label><input id="taskTitle" maxlength="180"></div><div class="field"><label>Responsable / rol</label><input id="taskOwner" maxlength="100"></div><div class="field"><label>Fecha límite</label><input id="taskDate" type="date"></div><div class="field"><label>Estado</label><select id="taskStatus"><option>Pendiente</option><option>En curso</option><option>Listo</option></select></div><div class="field"><label>Tipo</label><select id="taskType"><option>General</option><option>Entrega</option><option>Publicación</option><option>Taller</option></select></div></div><div class="actions"><button class="btn" id="saveTask">Guardar tarea</button></div><div id="taskList" class="tablewrap" style="margin-top:15px"></div></div></section>
+  <section class="page" id="page-inquiries"><div class="page-head"><div><h2>Consultas recibidas</h2><p>Bandeja de entrada del formulario de contacto.</p></div></div><div class="card"><div id="inquiryList" class="tablewrap"></div></div></section>
+  <section class="page" id="page-gallery">
+   <div class="page-head"><div><h2>Galería pública</h2><p>Administra fotografías autorizadas de las campañas.</p></div></div>
+   <div class="card"><div class="fields"><div class="field"><label>Título</label><input id="photoTitle" maxlength="100"></div><div class="field"><label>Ubicación</label><select id="photoPlacement"><option value="gallery">Galería general</option><option value="hero">Fotografía de portada</option><option value="impact">Nuestro impacto</option></select></div><div class="field"><label>Descripción</label><textarea id="photoDescription" maxlength="500"></textarea></div><div class="field"><label>Archivo (máx. 5 MB)</label><input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp"></div></div><label class="subtle"><input id="photoPublish" type="checkbox"> Publicar en la página</label><div class="actions"><button class="btn" id="uploadPhoto">Subir fotografía</button></div><div id="galleryList" class="gallery-grid" style="margin-top:16px"></div></div>
+  </section>
+  <p id="appStatus" class="status" role="status"></p>
+ </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
+<script>
+'use strict';
+const cfg=window.PUNTADITAS_SUPABASE||{},$=id=>document.getElementById(id),colors={rosa:'Rosa',rojo:'Rojo',lila:'Lila',celeste:'Celeste',menta:'Menta',amarillo:'Amarillo',durazno:'Durazno',blanco:'Blanco'};
+let db,session,campId=null,currentRole=null,inventoryCache=[],donationCache=[],expenseCache=[],campaignCache=[];
+const BUCKET='puntaditas-galeria',today=()=>new Date().toISOString().slice(0,10);
+const say=(m,w='appStatus')=>{const el=$(w);if(el)el.textContent=m};
 const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const table=(h,rows)=>rows.length?'<table><thead><tr>'+h.map(x=>'<th>'+safe(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+safe(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<p class="muted">Aún no hay registros.</p>';
 const money=n=>n==null?'—':'$'+Number(n).toLocaleString('es-CL');
+const fmtDate=d=>d?new Date(d+'T00:00:00').toLocaleDateString('es-CL'):'—';
+const table=(heads,rows)=>rows.length?'<table><thead><tr>'+heads.map(x=>'<th>'+safe(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+safe(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<div class="empty">Todavía no hay registros.</div>';
+function csvDownload(filename,heads,rows){const esc=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const content='\ufeff'+[heads,...rows].map(r=>r.map(esc).join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8;'}));a.download=filename;a.click();URL.revokeObjectURL(a.href)}
+function canFinance(){return ['admin','coordinator','coordination'].includes(currentRole)}
+function canTeam(){return ['admin','coordinator','coordination','volunteer_manager','voluntariado'].includes(currentRole)}
 async function requireAdmin(){
  const {data:{session:s}}=await db.auth.getSession();session=s;
- if(!s){$('loginCard').classList.remove('hidden');$('app').classList.add('hidden');return}
+ if(!s){$('loginView').classList.remove('hidden');$('appView').classList.add('hidden');return}
  const {data,error}=await db.from('profiles').select('role').eq('id',s.user.id).maybeSingle();
- if(error||!data||!['admin','editor'].includes(data.role)){await db.auth.signOut();status('Esta cuenta no está autorizada. Pide que la habiliten como equipo.','loginStatus');return}
- $('loginCard').classList.add('hidden');$('app').classList.remove('hidden');await loadAll();
+ if(error||!data||!['admin','editor','coordinator','coordination','social','design','quality','alliances','volunteer_manager','voluntariado','maker','guide'].includes(data.role)){
+  await db.auth.signOut();say('Esta cuenta no tiene un rol habilitado. Solicita acceso a coordinación.','loginStatus');return;
+ }
+ currentRole=data.role;$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('userEmail').textContent=s.user.email||'Sesión activa';
+ applyRoleVisibility();await loadAll();
 }
-async function loadAll(){try{await loadCampaign();await Promise.all([loadInventory(),loadDonations(),loadExpenses(),loadGallery(),loadVolunteers()])}catch(e){status('No se pudieron cargar los datos: '+e.message)}}
+function applyRoleVisibility(){
+ const finance=canFinance(),team=canTeam();
+ document.querySelectorAll('[data-page="donations"],[data-page="expenses"]').forEach(b=>b.classList.toggle('hidden',!finance));
+ document.querySelectorAll('[data-page="volunteers"]').forEach(b=>b.classList.toggle('hidden',!team));
+ if(!finance){$('page-donations').classList.add('hidden');$('page-expenses').classList.add('hidden')}
+ if(!team){$('page-volunteers').classList.add('hidden')}
+}
+async function loadAll(){
+ try{await loadCampaign();await Promise.all([loadInventory(),loadGallery(),loadVolunteers(),canFinance()?loadDonations():Promise.resolve(),canFinance()?loadExpenses():Promise.resolve(),loadExtraModules()]);updateDashboard()}
+ catch(e){say('No se pudieron cargar algunos datos: '+(e.message||e))}
+}
 async function loadCampaign(){
  const {data,error}=await db.from('campaigns').select('*').order('created_at',{ascending:false});if(error)throw error;
- const c=data.find(x=>x.status==='active')||data[0];
- if(c){campId=c.id;$('ctitle').value=c.title;$('meta').value=c.goal_pieces;$('cstatus').value=c.status}else{$('ctitle').value='Campaña de tejidos';$('meta').value=200;$('cstatus').value='active'}
+ campaignCache=data||[];const c=campaignCache.find(x=>x.status==='active')||campaignCache[0];
+ if(c){campId=c.id;$('ctitle').value=c.title||'';$('meta').value=c.goal_pieces||200;$('cstatus').value=c.status||'draft'}
+ else{campId=null;$('ctitle').value='Campaña de tejidos';$('meta').value=200;$('cstatus').value='active'}
+ $('campaignList').innerHTML=table(['Campaña','Meta','Estado','Creada'],campaignCache.map(x=>[x.title,x.goal_pieces,x.status,fmtDate((x.created_at||'').slice(0,10))]));
 }
-$('login').onclick=async()=>{status('Ingresando…','loginStatus');const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){status('Correo o contraseña incorrectos.','loginStatus');return}await requireAdmin()};
+function updateDashboard(){
+ const goal=Math.max(1,Number($('meta').value)||200),hearts=inventoryCache.filter(x=>x.item_type==='heart').reduce((s,x)=>s+Number(x.quantity||0),0),squares=inventoryCache.filter(x=>x.item_type==='tutito').reduce((s,x)=>s+Number(x.quantity||0),0),yarn=inventoryCache.filter(x=>x.item_type==='yarn').reduce((s,x)=>s+Number(x.quantity||0),0),total=hearts+squares;
+ $('statPieces').textContent=total.toLocaleString('es-CL');$('statHearts').textContent=hearts.toLocaleString('es-CL');$('statSquares').textContent=squares.toLocaleString('es-CL');
+ $('statGoal').textContent='Meta: '+goal+' piezas · '+yarn+' aportes de lana';const pct=Math.min(100,Math.round(total/goal*100));$('progressBar').style.width=pct+'%';$('progressText').textContent=pct+'%';$('progressCaption').textContent=total+' de '+goal+' piezas registradas.';
+ if(canFinance()){const inc=donationCache.filter(x=>x.donation_type==='money').reduce((s,x)=>s+Number(x.amount||0),0),out=expenseCache.reduce((s,x)=>s+Number(x.amount||0),0);$('statBalance').textContent=money(inc-out)}
+ else $('statBalance').textContent='Restringido';
+ $('activeCampaignBadge').textContent=campaignCache.find(x=>x.id===campId)?.title||'Sin campaña activa';
+}
+$('login').onclick=async()=>{say('Ingresando…','loginStatus');const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){say('No se pudo iniciar sesión. Verifica tus credenciales.','loginStatus');return}await requireAdmin()};
 $('logout').onclick=async()=>{await db.auth.signOut();location.reload()};
-$('saveCampaign').onclick=async()=>{
- const row={title:$('ctitle').value.trim()||'Campaña de tejidos',goal_pieces:Math.max(1,Number($('meta').value)||1),status:$('cstatus').value,updated_at:new Date().toISOString()};
- let error;
- if(campId)({error}=await db.from('campaigns').update(row).eq('id',campId));
- else{const r=await db.from('campaigns').insert(row).select().single();error=r.error;if(r.data)campId=r.data.id}
- status(error?'Error: '+error.message:'Campaña guardada. La web pública mostrará los cambios al recargar.');
-};
-$('addInventory').onclick=async()=>{
- if(!campId){status('Primero guarda la campaña (pestaña Campaña).');return}
- const {error}=await db.from('inventory_items').insert({campaign_id:campId,item_type:$('pieceType').value,color:$('pieceColor').value,quantity:Number($('pieceQty').value),registered_at:$('pieceDate').value||today(),notes:$('pieceNotes').value.trim()||null});
- status(error?'Error: '+error.message:'Movimiento registrado.');if(!error){$('pieceQty').value=1;$('pieceNotes').value='';await loadInventory()}
-};
-async function loadInventory(){const {data,error}=await db.from('inventory_items').select('*').order('registered_at',{ascending:false}).limit(50);if(error)throw error;
- $('inventoryList').innerHTML=table(['Fecha','Tipo','Color','Cantidad','Observación'],data.map(x=>[x.registered_at,x.item_type==='heart'?'Corazón':'Tutito',colors[x.color]||x.color,x.quantity,x.notes||'—']))}
-$('addDonation').onclick=async()=>{
- const type=$('donType').value,d=$('donDesc').value.trim();
- const row={campaign_id:campId,donation_type:type,amount:type==='money'?Number($('donAmount').value):null,donation_date:$('donDate').value||today(),donor_name:$('donSource').value.trim()||null};
- if(type==='materials')row.material_description=d;else row.notes=d||null;
- const {error}=await db.from('donations').insert(row);status(error?'Error: '+error.message:'Donación registrada.');
- if(!error){$('donDesc').value='';$('donAmount').value='';$('donSource').value='';await loadDonations()}
-};
-async function loadDonations(){const {data,error}=await db.from('donations').select('*').order('donation_date',{ascending:false}).limit(50);if(error)throw error;
- $('donationList').innerHTML=table(['Fecha','Tipo','Descripción','Monto'],data.map(x=>[x.donation_date,x.donation_type==='money'?'Monetaria':'Materiales',x.material_description||x.notes||'—',money(x.amount)]))}
-$('addExpense').onclick=async()=>{
- const {error}=await db.from('expenses').insert({campaign_id:campId,amount:Number($('expAmount').value),description:$('expDesc').value.trim(),expense_date:$('expDate').value||today()});
- status(error?'Error: '+error.message:'Gasto registrado.');if(!error){$('expAmount').value='';$('expDesc').value='';await loadExpenses()}
-};
-async function loadExpenses(){const {data,error}=await db.from('expenses').select('*').order('expense_date',{ascending:false}).limit(50);if(error)throw error;
- $('expenseList').innerHTML=table(['Fecha','Descripción','Monto'],data.map(x=>[x.expense_date,x.description,money(x.amount)]))}
-$('uploadPhoto').onclick=async()=>{
-  const file=$('photoFile').files[0];
-  const placement=$('photoPlacement').value;
-  const title=$('photoTitle').value.trim();
-  const description=$('photoDescription').value.trim();
-
-  if(!file){status('Selecciona una imagen.');return}
-  if(file.size>5242880){status('La imagen supera los 5 MB.');return}
-  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
-    status('Formato no permitido. Usa JPG, PNG o WebP.');
-    return;
-  }
-
-  const path=Date.now()+'-'+crypto.randomUUID()+'.'+file.name.split('.').pop().toLowerCase();
-
-  const up=await db.storage.from(BUCKET).upload(path,file,{
-    contentType:file.type,
-    upsert:false
-  });
-
-  if(up.error){
-    status('Error al subir: '+up.error.message);
-    return;
-  }
-
-  const publish=$('photoPublish').checked;
-
-  // La portada solo puede tener una fotografía publicada.
-  if(placement==='hero' && publish){
-    const {error}=await db.from('gallery')
-      .update({is_published:false})
-      .eq('placement','hero')
-      .eq('is_published',true);
-
-    if(error){
-      status('La imagen se subió, pero no se pudo actualizar la portada: '+error.message);
-      return;
-    }
-  }
-
-  const {error}=await db.from('gallery').insert({
-    title:title||file.name,
-    description:description||null,
-    image_path:path,
-    placement,
-    is_published:publish
-  });
-
-  if(error){
-    status('La imagen se subió, pero no se pudo registrar: '+error.message);
-    return;
-  }
-
-  status('Fotografía registrada correctamente.');
-
-  $('photoTitle').value='';
-  $('photoDescription').value='';
-  $('photoFile').value='';
-  $('photoPublish').checked=false;
-
-  await loadGallery();
-};
-async function loadGallery(){
-  const {data,error}=await db.from('gallery')
-    .select('*')
-    .order('created_at',{ascending:false})
-    .limit(100);
-
-  if(error)throw error;
-
-  const labels={
-    hero:'Portada',
-    impact:'Nuestro impacto',
-    gallery:'Galería general'
-  };
-
-  $('galleryList').innerHTML='<div class="grid">'+data.map(x=>{
-    const url=db.storage.from(BUCKET).getPublicUrl(x.image_path).data.publicUrl;
-
-    return `
-      <article class="card" style="padding:14px">
-        <img class="thumb"
-  style="width:100%;height:220px;object-fit:contain;background:#fff8f5"
-  src="${safe(url)}" alt="">
-        <strong>${safe(x.title)}</strong>
-        <p>${safe(x.description||'Sin descripción')}</p>
-        <p><strong>Ubicación:</strong> ${labels[x.placement]||'Galería general'}</p>
-        <p>${x.is_published?'Publicada':'Privada'}</p>
-        <button class="btn alt"
-          data-pub="${safe(x.id)}"
-          data-value="${!x.is_published}">
-          ${x.is_published?'Ocultar':'Publicar'}
-        </button>
-      </article>`;
-  }).join('')+'</div>';
-
-  document.querySelectorAll('[data-pub]').forEach(b=>{
-    b.onclick=async()=>{
-      const id=b.dataset.pub;
-      const publish=b.dataset.value==='true';
-
-      const {data:item,error:readError}=await db.from('gallery')
-        .select('placement')
-        .eq('id',id)
-        .single();
-
-      if(readError){
-        status('Error: '+readError.message);
-        return;
-      }
-
-      // Evita que existan dos portadas publicadas.
-      if(publish && item.placement==='hero'){
-        const {error:hideError}=await db.from('gallery')
-          .update({is_published:false})
-          .eq('placement','hero')
-          .eq('is_published',true);
-
-        if(hideError){
-          status('Error al actualizar la portada: '+hideError.message);
-          return;
-        }
-      }
-
-      const {error}=await db.from('gallery')
-        .update({is_published:publish})
-        .eq('id',id);
-
-      status(error?'Error: '+error.message:'Estado actualizado.');
-      await loadGallery();
-    };
-  });
-}
-async function loadVolunteers(){const {data,error}=await db.from('volunteer_applications').select('*').order('created_at',{ascending:false}).limit(100);if(error)throw error;
- $('volunteerList').innerHTML=table(['Fecha','Nombre','Correo','Interés','Estado'],data.map(x=>[new Date(x.created_at).toLocaleDateString('es-CL'),x.full_name,x.email,x.participation_type||'—',x.status]))}
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!=='tab-'+b.dataset.tab))});
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>goPage(b.dataset.page));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goPage(b.dataset.go));
+function goPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));const labels={dashboard:'Resumen general',campaign:'Campañas',inventory:'Registro de tejidos',donations:'Aportes monetarios',expenses:'Gastos',quality:'Control de calidad',deliveries:'Entregas',volunteers:'Equipo y postulaciones',alliances:'Alianzas y lana',social:'Redes sociales',design:'Diseño y archivos',tasks:'Tareas y calendario',inquiries:'Consultas',gallery:'Galería pública'};$('pageTitle').textContent=labels[name]||'Gestión'}
+$('saveCampaign').onclick=async()=>{const row={title:$('ctitle').value.trim()||'Campaña de tejidos',goal_pieces:Math.max(1,Number($('meta').value)||1),status:$('cstatus').value,updated_at:new Date().toISOString()};let error;if(campId)({error}=await db.from('campaigns').update(row).eq('id',campId));else{const r=await db.from('campaigns').insert(row).select().single();error=r.error;if(r.data)campId=r.data.id}say(error?'Error: '+error.message:'Campaña guardada.');if(!error){await loadCampaign();updateDashboard()}};
 $('pieceColor').innerHTML=Object.entries(colors).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-['pieceDate','donDate','expDate'].forEach(i=>$(i).value=today());
-if(!cfg.url||!cfg.anonKey||!window.supabase){status('Falta completar supabase-config.js.','loginStatus');$('login').disabled=true}else{db=window.supabase.createClient(cfg.url,cfg.anonKey);requireAdmin()}
-</script></body></html>
+$('addInventory').onclick=async()=>{if(!campId){say('Primero guarda o crea una campaña.');return}const row={campaign_id:campId,item_type:$('pieceType').value,color:$('pieceColor').value,quantity:Math.max(1,Number($('pieceQty').value)||1),registered_at:$('pieceDate').value||today(),notes:[$('pieceDonor').value.trim(),$('pieceSize').value.trim(),$('pieceNotes').value.trim()].filter(Boolean).join(' · ')||null};const {error}=await db.from('inventory_items').insert(row);say(error?'Error: '+error.message:'Entrada registrada.');if(!error){$('pieceQty').value=1;$('pieceDonor').value=$('pieceSize').value=$('pieceNotes').value='';await loadInventory();updateDashboard()}};
+async function loadInventory(){const {data,error}=await db.from('inventory_items').select('*').order('registered_at',{ascending:false}).limit(500);if(error)throw error;inventoryCache=data||[];renderInventory()}
+function renderInventory(){const q=($('inventorySearch').value||'').toLowerCase(),rows=inventoryCache.filter(x=>[x.item_type,x.color,x.notes].join(' ').toLowerCase().includes(q));$('inventoryList').innerHTML=table(['Fecha','Tipo','Color','Cantidad','Notas'],rows.map(x=>[fmtDate(x.registered_at),({heart:'Corazón',tutito:'Cuadradito / tutito',yarn:'Lana'})[x.item_type]||x.item_type,colors[x.color]||x.color,x.quantity,x.notes||'—']))}
+$('inventorySearch').oninput=renderInventory;
+$('exportInventory').onclick=()=>csvDownload('puntaditas-tejidos.csv',['Fecha','Tipo','Color','Cantidad','Notas'],inventoryCache.map(x=>[x.registered_at,x.item_type,x.color,x.quantity,x.notes]));
+$('addDonation').onclick=async()=>{if(!canFinance())return;const type=$('donType').value,d=$('donDesc').value.trim(),row={campaign_id:campId,donation_type:type,amount:type==='money'?Number($('donAmount').value):null,donation_date:$('donDate').value||today(),donor_name:$('donSource').value.trim()||null,notes:[d,$('donMethod').value?'Medio: '+$('donMethod').value:'',$('donReceipt').value?'Comprobante: '+$('donReceipt').value:''].filter(Boolean).join(' · ')||null};if(type==='materials')row.material_description=d;const {error}=await db.from('donations').insert(row);say(error?'Error: '+error.message:'Aporte registrado.');if(!error){['donDesc','donAmount','donSource','donReceipt'].forEach(id=>$(id).value='');await loadDonations();updateDashboard()}};
+async function loadDonations(){const {data,error}=await db.from('donations').select('*').order('donation_date',{ascending:false}).limit(500);if(error)throw error;donationCache=data||[];$('donationList').innerHTML=table(['Fecha','Tipo','Descripción','Monto','Origen'],donationCache.map(x=>[fmtDate(x.donation_date),x.donation_type==='money'?'Monetaria':'Materiales',x.material_description||x.notes||'—',money(x.amount),x.donor_name||'—']))}
+$('exportDonations').onclick=()=>csvDownload('puntaditas-aportes.csv',['Fecha','Tipo','Descripción','Monto','Aportante'],donationCache.map(x=>[x.donation_date,x.donation_type,x.material_description||x.notes,x.amount,x.donor_name]));
+$('addExpense').onclick=async()=>{const {error}=await db.from('expenses').insert({campaign_id:campId,amount:Number($('expAmount').value),description:$('expDesc').value.trim(),expense_date:$('expDate').value||today()});say(error?'Error: '+error.message:'Gasto registrado.');if(!error){$('expAmount').value=$('expDesc').value='';await loadExpenses();updateDashboard()}};
+async function loadExpenses(){const {data,error}=await db.from('expenses').select('*').order('expense_date',{ascending:false}).limit(500);if(error)throw error;expenseCache=data||[];$('expenseList').innerHTML=table(['Fecha','Descripción','Monto'],expenseCache.map(x=>[fmtDate(x.expense_date),x.description,money(x.amount)]))}
+$('exportExpenses').onclick=()=>csvDownload('puntaditas-gastos.csv',['Fecha','Descripción','Monto'],expenseCache.map(x=>[x.expense_date,x.description,x.amount]));
+async function loadVolunteers(){const {data,error}=await db.from('volunteer_applications').select('*').order('created_at',{ascending:false}).limit(200);if(error)throw error;$('volunteerList').innerHTML=table(['Fecha','Nombre','Correo','Interés','Estado'],(data||[]).map(x=>[fmtDate((x.created_at||'').slice(0,10)),x.full_name,x.email,x.participation_type||'—',x.status||'Nueva']))}
+async function loadGallery(){const {data,error}=await db.from('gallery').select('*').order('created_at',{ascending:false}).limit(100);if(error)throw error;$('galleryList').innerHTML=(data||[]).map(x=>{const url=db.storage.from(BUCKET).getPublicUrl(x.image_path).data.publicUrl;return `<article class="gallery-item"><img class="thumb" src="${safe(url)}" alt=""><strong>${safe(x.title)}</strong><p class="subtle">${safe(x.description||'Sin descripción')}</p><p class="subtle">${x.is_published?'Publicada':'Privada'} · ${safe(x.placement)}</p><button class="btn secondary" data-pub="${safe(x.id)}" data-value="${!x.is_published}">${x.is_published?'Ocultar':'Publicar'}</button></article>`}).join('')||'<div class="empty">No hay fotografías registradas.</div>';document.querySelectorAll('[data-pub]').forEach(b=>b.onclick=async()=>{const publish=b.dataset.value==='true';const {data:item,error:re}=await db.from('gallery').select('placement').eq('id',b.dataset.pub).single();if(re){say(re.message);return}if(publish&&item.placement==='hero'){const {error}=await db.from('gallery').update({is_published:false}).eq('placement','hero').eq('is_published',true);if(error){say(error.message);return}}const {error}=await db.from('gallery').update({is_published:publish}).eq('id',b.dataset.pub);say(error?'Error: '+error.message:'Estado actualizado.');await loadGallery()})}
+$('uploadPhoto').onclick=async()=>{const file=$('photoFile').files[0],placement=$('photoPlacement').value;if(!file){say('Selecciona una imagen.');return}if(file.size>5242880||!['image/jpeg','image/png','image/webp'].includes(file.type)){say('Usa JPG, PNG o WebP de máximo 5 MB.');return}const path=Date.now()+'-'+crypto.randomUUID()+'.'+file.name.split('.').pop().toLowerCase(),up=await db.storage.from(BUCKET).upload(path,file,{contentType:file.type,upsert:false});if(up.error){say(up.error.message);return}if(placement==='hero'&&$('photoPublish').checked){const {error}=await db.from('gallery').update({is_published:false}).eq('placement','hero').eq('is_published',true);if(error){say(error.message);return}}const {error}=await db.from('gallery').insert({title:$('photoTitle').value.trim()||file.name,description:$('photoDescription').value.trim()||null,image_path:path,placement,is_published:$('photoPublish').checked});say(error?'La imagen se subió, pero no se registró: '+error.message:'Fotografía registrada.');if(!error){$('photoTitle').value=$('photoDescription').value='';$('photoFile').value='';$('photoPublish').checked=false;await loadGallery()}};
+
+// Módulos complementarios: se conectan a tablas nuevas creadas por la migración SQL.
+const extras=[
+ ['quality','quality_reviews',['item_reference','result','reviewer','comment'],()=>[$('qualityItem').value,$('qualityStatus').value,$('qualityReviewer').value,$('qualityComment').value]],
+ ['deliveries','deliveries',['title','delivery_date','receiving_institution','piece_count','resource_url','notes'],()=>[$('deliveryTitle').value,$('deliveryDate').value,$('deliveryPlace').value,Number($('deliveryQty').value)||0,$('deliveryLink').value,$('deliveryNotes').value]],
+ ['team','team_members',['display_name','contact','role_name','weekly_hours','joined_on','status'],()=>[$('teamName').value,$('teamContact').value,$('teamRole').value,Number($('teamHours').value)||0,$('teamSince').value,$('teamStatus').value]],
+ ['alliances','alliances',['organization','organization_type','contact','status','owner','next_follow_up','notes'],()=>[$('allianceName').value,$('allianceType').value,$('allianceContact').value,$('allianceStatus').value,$('allianceOwner').value,$('allianceFollow').value,$('allianceNotes').value]],
+ ['social','social_posts',['title','scheduled_for','status','owner','copy_text'],()=>[$('socialTitle').value,$('socialDate').value,$('socialStatus').value,$('socialOwner').value,$('socialCopy').value]],
+ ['design','design_requests',['title','format','owner','due_date','status','resource_url'],()=>[$('designTitle').value,$('designType').value,$('designOwner').value,$('designDate').value,$('designStatus').value,$('designLink').value]],
+ ['tasks','project_tasks',['title','owner','due_date','status','task_type'],()=>[$('taskTitle').value,$('taskOwner').value,$('taskDate').value,$('taskStatus').value,$('taskType').value]]
+];
+const configs={
+ quality:{table:'quality_reviews',fields:['item_reference','result','reviewer','comment'],headers:['Referencia','Resultado','Revisora','Comentario'],ids:['qualityItem','qualityStatus','qualityReviewer','qualityComment'],button:'saveQuality',label:'Control de calidad'},
+ deliveries:{table:'deliveries',fields:['title','delivery_date','receiving_institution','piece_count','resource_url','notes'],headers:['Entrega','Fecha','Institución','Piezas','Recurso','Notas'],ids:['deliveryTitle','deliveryDate','deliveryPlace','deliveryQty','deliveryLink','deliveryNotes'],button:'saveDelivery'},
+ team:{table:'team_members',fields:['display_name','contact','role_name','weekly_hours','joined_on','status'],headers:['Integrante','Contacto','Rol','Horas/semana','Ingreso','Estado'],ids:['teamName','teamContact','teamRole','teamHours','teamSince','teamStatus'],button:'saveTeam'},
+ alliances:{table:'alliances',fields:['organization','organization_type','contact','status','owner','next_follow_up','notes'],headers:['Organización','Tipo','Contacto','Estado','Responsable','Seguimiento','Notas'],ids:['allianceName','allianceType','allianceContact','allianceStatus','allianceOwner','allianceFollow','allianceNotes'],button:'saveAlliance'},
+ social:{table:'social_posts',fields:['title','scheduled_for','status','owner','copy_text'],headers:['Publicación','Fecha','Estado','Responsable','Texto'],ids:['socialTitle','socialDate','socialStatus','socialOwner','socialCopy'],button:'saveSocial'},
+ design:{table:'design_requests',fields:['title','format','owner','due_date','status','resource_url'],headers:['Solicitud','Formato','Encargada','Fecha límite','Estado','Archivo'],ids:['designTitle','designType','designOwner','designDate','designStatus','designLink'],button:'saveDesign'},
+ tasks:{table:'project_tasks',fields:['title','owner','due_date','status','task_type'],headers:['Tarea','Responsable','Fecha límite','Estado','Tipo'],ids:['taskTitle','taskOwner','taskDate','taskStatus','taskType'],button:'saveTask'}
+};
+function rowValues(c){return c.ids.map(id=>$(id).value)}
+async function loadExtraModules(){
+ for(const [key,c] of Object.entries(configs)){
+  if(key==='team'&&!canTeam())continue;
+  const {data,error}=await db.from(c.table).select('*').order('created_at',{ascending:false}).limit(200);
+  if(error){$(key==='quality'?'qualityList':key==='deliveries'?'deliveryList':key==='team'?'teamList':key==='alliances'?'allianceList':key==='social'?'socialList':key==='design'?'designList':'taskList').innerHTML='<div class="empty">Pendiente de configurar este módulo en Supabase.</div>';continue}
+  renderExtra(key,data||[]);
+ }
+ const {data:inq,error:inqErr}=await db.from('contact_messages').select('*').order('created_at',{ascending:false}).limit(200);
+ $('inquiryList').innerHTML=inqErr?'<div class="empty">El formulario de consultas aún no está conectado.</div>':table(['Fecha','Nombre','Correo','Mensaje','Estado'],(inq||[]).map(x=>[fmtDate((x.created_at||'').slice(0,10)),x.name||'—',x.email||'—',x.message||'—',x.status||'Nuevo']));
+}
+function renderExtra(key,data){const c=configs[key],target={quality:'qualityList',deliveries:'deliveryList',team:'teamList',alliances:'allianceList',social:'socialList',design:'designList',tasks:'taskList'}[key];$(target).innerHTML=table(c.headers,data.map(x=>c.fields.map(f=>x[f]??'—')))}
+async function saveExtra(key){const c=configs[key],vals=rowValues(c),row={};c.fields.forEach((f,i)=>row[f]=vals[i]||null);if(['quality','deliveries'].includes(key)&&campId)row.campaign_id=campId;const {error}=await db.from(c.table).insert(row);say(error?'No se pudo guardar: '+error.message:'Registro guardado.');if(!error){c.ids.forEach(id=>{const el=$(id);if(el.tagName==='INPUT'||el.tagName==='TEXTAREA')el.value=''});await loadExtraModules()}}
+for(const [key,c] of Object.entries(configs))$(c.button).onclick=()=>saveExtra(key);
+$('todayLabel').textContent=new Date().toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();
+['pieceDate','donDate','expDate','deliveryDate','teamSince','allianceFollow','socialDate','designDate','taskDate'].forEach(id=>{if($(id))$(id).value=today()});
+if(!cfg.url||!cfg.anonKey||!window.supabase){say('Falta completar supabase-config.js.','loginStatus');$('login').disabled=true}else{db=window.supabase.createClient(cfg.url,cfg.anonKey);requireAdmin()}
+</script>
+</body></html>
