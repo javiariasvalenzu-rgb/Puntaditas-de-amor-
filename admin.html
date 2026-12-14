@@ -1,235 +1,151 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff8f5"><title>Administración | Puntaditas de Amor</title><style>
-:root{--bg:#fff8f5;--ink:#49363d;--muted:#806d74;--line:#eadde1;--rose:#d85a7a;--lav:#eee5f0;--sage:#edf2ec;--white:#fff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Arial,sans-serif}.wrap{width:min(1050px,calc(100% - 30px));margin:32px auto 70px}header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}h1,h2{font-family:Georgia,serif;font-weight:500}h1{font-size:clamp(2rem,5vw,3rem);margin:5px 0}h2{font-size:1.45rem;margin:0 0 12px}.muted{color:var(--muted)}.eyebrow{color:#a44a68;font-size:.75rem;font-weight:bold;letter-spacing:.13em;text-transform:uppercase}.card{background:white;border:1px solid var(--line);border-radius:20px;padding:22px;margin:17px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.fields{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.field label{display:block;font-weight:700;font-size:.85rem;margin:0 0 5px}.field input,.field select,.field textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}.field textarea{min-height:78px}.btn{border:0;border-radius:999px;padding:11px 17px;background:var(--rose);color:#fff;font-weight:700;cursor:pointer}.btn.alt{background:var(--lav);color:#6d5876}.btn:disabled{opacity:.5;cursor:wait}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.notice{background:var(--sage);padding:13px 15px;border-radius:13px}.status{min-height:23px;color:#56745c;font-weight:700}.hidden{display:none!important}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}.tabs button{background:white;color:#6d5876;border:1px solid var(--line)}.tabs button.active{background:var(--lav)}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line);font-size:.9rem}.thumb{width:70px;height:55px;object-fit:cover;border-radius:8px}@media(max-width:680px){.grid{grid-template-columns:1fr}.fields{grid-template-columns:repeat(2,1fr)}.card{padding:16px}}
-</style></head><body><main class="wrap"><header><div><div class="eyebrow">Puntaditas de Amor · gestión privada</div><h1>Panel administrativo</h1><p class="muted">Información compartida del proyecto.</p></div><a href="index.html">Ver página pública ↗</a></header>
-<section id="loginCard" class="card"><h2>Acceso del equipo</h2><p class="muted">Ingresa con la cuenta autorizada en Supabase.</p><div class="grid"><div class="field"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password"></div></div><div class="actions"><button class="btn" id="login">Iniciar sesión</button></div><p id="loginStatus" class="status" role="status"></p></section>
-<div id="app" class="hidden"><div class="notice">Los cambios se guardan en la base de datos compartida. Evita registrar datos clínicos, información de familias o antecedentes sensibles.</div><div class="actions"><button class="btn alt" id="logout">Cerrar sesión</button></div><nav class="tabs"><button class="btn alt active" data-tab="campaign">Campaña</button><button class="btn alt" data-tab="inventory">Inventario</button><button class="btn alt" data-tab="donations">Donaciones</button><button class="btn alt" data-tab="expenses">Gastos</button><button class="btn alt" data-tab="gallery">Galería</button><button class="btn alt" data-tab="volunteers">Voluntariado</button></nav>
-<section id="tab-campaign" class="tab card"><h2>Campaña</h2><p class="muted">El frasco de la página pública se arma solo con las piezas registradas en Inventario para la campaña activa.</p><div class="grid"><div class="field"><label for="ctitle">Nombre de la campaña</label><input id="ctitle" maxlength="120"></div><div class="field"><label for="meta">Meta de piezas</label><input id="meta" type="number" min="1"></div><div class="field"><label for="cstatus">Estado</label><select id="cstatus"><option value="draft">Borrador</option><option value="active">Activa (se muestra en la web)</option><option value="completed">Finalizada</option><option value="archived">Archivada</option></select></div></div><div class="actions"><button class="btn" id="saveCampaign">Guardar campaña</button></div></section>
-<section id="tab-inventory" class="tab card hidden"><h2>Registrar movimiento de inventario</h2><div class="grid"><div class="field"><label>Tipo de pieza</label><select id="pieceType"><option value="heart">Corazón</option><option value="tutito">Tutito</option></select></div><div class="field"><label>Color</label><select id="pieceColor"></select></div><div class="field"><label>Cantidad</label><input id="pieceQty" type="number" min="1" value="1"></div><div class="field"><label>Fecha</label><input id="pieceDate" type="date"></div></div><div class="field"><label>Observación (sin datos personales)</label><input id="pieceNotes" maxlength="200"></div><div class="actions"><button class="btn" id="addInventory">Registrar entrada</button></div><div id="inventoryList" class="tablewrap"></div></section>
-<section id="tab-donations" class="tab card hidden"><h2>Registrar donación</h2><div class="grid"><div class="field"><label>Tipo</label><select id="donType"><option value="money">Monetaria</option><option value="materials">Materiales</option></select></div><div class="field"><label>Monto (solo donación monetaria, CLP)</label><input id="donAmount" type="number" min="0"></div><div class="field"><label>Descripción</label><input id="donDesc" maxlength="180" placeholder="Ej. aporte para compra de lana"></div><div class="field"><label>Fecha</label><input id="donDate" type="date"></div></div><div class="field"><label>Origen opcional (no publicar nombres sin autorización)</label><input id="donSource" maxlength="100"></div><div class="actions"><button class="btn" id="addDonation">Guardar donación</button></div><div id="donationList" class="tablewrap"></div></section>
-<section id="tab-expenses" class="tab card hidden"><h2>Registrar gasto</h2><div class="grid"><div class="field"><label>Monto (CLP)</label><input id="expAmount" type="number" min="0"></div><div class="field"><label>Descripción</label><input id="expDesc" maxlength="180"></div><div class="field"><label>Fecha</label><input id="expDate" type="date"></div></div><div class="actions"><button class="btn" id="addExpense">Guardar gasto</button></div><div id="expenseList" class="tablewrap"></div></section>
-<section id="tab-gallery" class="tab card hidden">
-  <h2>Administrar fotografías</h2>
-  <p class="muted">Sube fotografías autorizadas y selecciona dónde aparecerán en la página pública. Máximo 5 MB; JPG, PNG o WebP.</p>
-
-  <div class="grid">
-    <div class="field">
-      <label for="photoTitle">Título</label>
-      <input id="photoTitle" maxlength="100" placeholder="Ej. Primera entrega de tejidos">
-    </div>
-    <div class="field">
-      <label for="photoPlacement">Ubicación en la página</label>
-      <select id="photoPlacement">
-        <option value="gallery">Galería general</option>
-        <option value="hero">Fotografía de portada</option>
-        <option value="impact">Nuestro impacto (campañas anteriores)</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="photoDescription">Descripción</label>
-      <textarea id="photoDescription" maxlength="500" placeholder="Describe brevemente la fotografía o campaña."></textarea>
-    </div>
-    <div class="field">
-      <label for="photoFile">Archivo</label>
-      <input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp">
-    </div>
-  </div>
-
-  <label><input id="photoPublish" type="checkbox"> Publicar en la página</label>
-  <div class="actions">
-    <button class="btn" id="uploadPhoto">Subir fotografía</button>
-  </div>
-  <div id="galleryList" class="tablewrap"></div>
-</section>
-<section id="tab-volunteers" class="tab card hidden"><h2>Solicitudes de voluntariado</h2><p class="muted">Solo se muestran al equipo autorizado. Utiliza los datos únicamente para responder a la solicitud.</p><div id="volunteerList" class="tablewrap"></div></section><p id="appStatus" class="status" role="status"></p></div></main>
+:root{--bg:#fff8f5;--ink:#49363d;--muted:#806d74;--line:#eadde1;--rose:#d85a7a;--rose2:#a44a68;--lav:#eee5f0;--sage:#edf2ec;--ok:#56745c}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 system-ui,Arial,sans-serif}
+h1,h2,h3{font-family:Georgia,serif;font-weight:500;margin:0}h2{font-size:1.5rem;margin-bottom:4px}.muted{color:var(--muted)}.hidden{display:none!important}
+.shell{display:grid;grid-template-columns:230px 1fr;min-height:100vh}aside{background:#fff;border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{font-family:Georgia,serif;font-size:1.25rem;padding:0 8px}.brand small{display:block;font:700 .66rem Arial;letter-spacing:.13em;text-transform:uppercase;color:var(--rose2)}
+nav{margin:20px 0;display:grid;gap:3px}nav button{text-align:left;border:0;background:none;padding:10px 12px;border-radius:10px;color:#6d5876;font:inherit;cursor:pointer}nav button:hover{background:var(--bg)}nav button.on{background:var(--lav);font-weight:700;color:var(--ink)}
+main{padding:30px min(4vw,44px) 70px;max-width:1150px;width:100%}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 1px 3px rgba(73,54,61,.04)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}.stat b{display:block;font:500 1.7rem Georgia,serif}.stat span{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.bar{height:12px;background:var(--lav);border-radius:99px;overflow:hidden;margin:10px 0 4px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#e98fa7,var(--rose));border-radius:99px;transition:width .5s}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.field label{display:block;font-weight:700;font-size:.8rem;margin:0 0 4px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit}input:focus,select:focus,textarea:focus{outline:2px solid #f2c3d0;border-color:var(--rose)}textarea{min-height:70px}
+.btn{border:0;border-radius:99px;padding:10px 18px;background:var(--rose);color:#fff;font-weight:700;cursor:pointer;font:inherit;font-weight:700}.btn:hover{background:var(--rose2)}.btn.alt{background:var(--lav);color:#6d5876}.btn.sm{padding:5px 11px;font-size:.8rem}.btn:disabled{opacity:.5}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.notice{background:var(--sage);padding:12px 15px;border-radius:12px;font-size:.88rem}.status{min-height:22px;color:var(--ok);font-weight:700}
+.tw{overflow:auto;margin-top:14px;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:560px}th{background:#fbf5f6;font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}td,th{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line)}td input,td select{padding:6px 8px;border-color:transparent;background:transparent}td input:hover,td select:hover,td input:focus,td select:focus{border-color:var(--line);background:#fff}tr:last-child td{border-bottom:0}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:14px}.gal .card{margin:0;padding:12px}.gal img{width:100%;height:190px;object-fit:contain;background:var(--bg);border-radius:10px}.tag{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--lav);font-size:.75rem;font-weight:700}.tag.on{background:var(--sage);color:var(--ok)}
+#loginCard{max-width:440px;margin:12vh auto}@media(max-width:820px){.shell{display:block}aside{position:static;height:auto;border:0;border-bottom:1px solid var(--line);padding:14px}nav{display:flex;overflow:auto;margin:10px 0 0}nav button{white-space:nowrap}}
+</style></head><body>
+<section id="loginCard" class="card"><div class="brand"><small>Puntaditas de Amor</small>Acceso del equipo</div><p class="muted">Ingresa con tu cuenta autorizada.</p><div class="fields"><div class="field"><label for="email">Correo</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password"></div></div><div class="actions"><button class="btn" id="login">Iniciar sesión</button></div><p id="loginStatus" class="status" role="status"></p></section>
+<div id="app" class="shell hidden"><aside><div class="brand"><small>Gestión privada</small>Puntaditas de Amor ♥</div><nav id="nav"></nav><button class="btn alt" id="logout">Cerrar sesión</button><p class="muted" id="who" style="font-size:.78rem"></p></aside>
+<main><div class="top"><div><h1 id="ttl">Resumen</h1><p class="muted">Información compartida del proyecto.</p></div><a href="index.html" class="muted">Ver página pública ↗</a></div>
+<div class="notice">Evita registrar datos clínicos o información de las familias. Las celdas de las tablas se editan directamente y se guardan solas.</div>
+<div id="tabs"></div><p id="appStatus" class="status" role="status"></p></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script>
-const cfg=window.PUNTADITAS_SUPABASE||{};const $=id=>document.getElementById(id);
+const cfg=window.PUNTADITAS_SUPABASE||{},$=id=>document.getElementById(id),BUCKET='puntaditas-galeria',today=()=>new Date().toISOString().slice(0,10);
+let db,role,campId=null,rowsCache={};
 const colors={rosa:'Rosa',rojo:'Rojo',lila:'Lila',celeste:'Celeste',menta:'Menta',amarillo:'Amarillo',durazno:'Durazno',blanco:'Blanco'};
-let db,session,campId=null;const BUCKET='puntaditas-galeria';const today=()=>new Date().toISOString().slice(0,10);
 const status=(m,w='appStatus')=>{$(w).textContent=m};
 const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const table=(h,rows)=>rows.length?'<table><thead><tr>'+h.map(x=>'<th>'+safe(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+safe(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<p class="muted">Aún no hay registros.</p>';
-const money=n=>n==null?'—':'$'+Number(n).toLocaleString('es-CL');
+const money=n=>'$'+Number(n||0).toLocaleString('es-CL');
+const sel=async(t,c)=>{const {data}=await db.from(t).select(c);return data||[]};
+const o=a=>a.map(x=>Array.isArray(x)?x:[x,x]);
+const ST_V=o([['new','Nueva'],['contactada','Contactada'],['en_induccion','En inducción'],['activa','Activa'],['pausa','En pausa'],['retirada','Retirada']]);
+const ST_T=o([['pendiente','Pendiente'],['en_curso','En curso'],['listo','Listo']]);
+const ROLES=o([['acopio','Acopio y registro'],['redes','Redes sociales'],['diseno','Diseño'],['tejedoras','Tejedoras'],['guia','Tejedora guía'],['calidad','Control de calidad'],['alianzas','Alianzas y lana'],['voluntariado','Voluntariado']]);
+/* Módulos con tabla editable: t=tabla, o=orden, a=solo admin, f=formulario, c=columnas */
+const M={
+inventory:{n:'Inventario',t:'inventory_items',o:'registered_at',camp:1,f:[['item_type','Tipo','select',[['heart','Corazón'],['tutito','Tutito']]],['color','Color','select',Object.entries(colors)],['quantity','Cantidad','number',,1],['registered_at','Fecha','date'],['notes','Observación (sin datos personales)','text']],c:[['registered_at','Fecha','date'],['item_type','Tipo','select',[['heart','Corazón'],['tutito','Tutito']]],['color','Color','select',Object.entries(colors)],['quantity','Cant.','number'],['notes','Observación','text']]},
+donations:{n:'Donaciones',t:'donations',o:'donation_date',a:1,camp:1,f:[['donation_type','Tipo','select',[['money','Monetaria'],['materials','Materiales']]],['amount','Monto CLP (si es monetaria)','number'],['material_description','Descripción','text'],['donation_date','Fecha','date'],['donor_name','Origen (no publicar sin permiso)','text']],c:[['donation_date','Fecha','date'],['donation_type','Tipo','select',[['money','Monetaria'],['materials','Materiales']]],['amount','Monto','number'],['material_description','Descripción','text'],['notes','Notas','text'],['donor_name','Origen','text']]},
+expenses:{n:'Gastos',t:'expenses',o:'expense_date',a:1,camp:1,f:[['amount','Monto CLP','number'],['description','Descripción','text'],['expense_date','Fecha','date']],c:[['expense_date','Fecha','date'],['description','Descripción','text'],['amount','Monto','number']]},
+alliances:{n:'Alianzas y lana',t:'alliances',o:'created_at',f:[['name','Nombre','text'],['kind','Tipo','select',o(['Tienda de lana','Agrupación','Centro de estudiantes','Unidad facultad','Otro'])],['contact','Contacto','text'],['status','Estado','select',o(['Por contactar','Contactado','Respondió','Confirmado'])],['next_follow_up','Próximo seguimiento','date'],['notes','Notas','text']],c:[['name','Nombre','text'],['kind','Tipo','select',o(['Tienda de lana','Agrupación','Centro de estudiantes','Unidad facultad','Otro'])],['contact','Contacto','text'],['status','Estado','select',o(['Por contactar','Contactado','Respondió','Confirmado'])],['next_follow_up','Seguimiento','date'],['notes','Notas','text']]},
+tasks:{n:'Tareas',t:'tasks',o:'created_at',f:[['title','Tarea','text'],['role','Rol','select',ROLES],['assignee','Responsable','text'],['due_date','Fecha límite','date'],['status','Estado','select',ST_T]],c:[['title','Tarea','text'],['role','Rol','select',ROLES],['assignee','Responsable','text'],['due_date','Límite','date'],['status','Estado','select',ST_T]]},
+volunteers:{n:'Voluntariado',t:'volunteer_applications',o:'created_at',a:1,nof:1,c:[['created_at','Fecha','ro'],['full_name','Nombre','ro'],['email','Correo','ro'],['participation_type','Interés','ro'],['status','Estado','select',ST_V],['notes','Seguimiento','text']]},
+contact:{n:'Contacto',t:'contact_messages',o:'created_at',a:1,nof:1,c:[['created_at','Fecha','ro'],['name','Nombre','ro'],['email','Correo','ro'],['message','Mensaje','ro'],['status','Estado','select',o(['nuevo','respondido','archivado'])]]}};
+const TABS=[['dash','Resumen'],['campaign','Campaña'],['inventory'],['donations'],['expenses'],['gallery','Galería'],['alliances'],['tasks'],['volunteers'],['contact']];
+const fld=([k,l,t,op,d])=>`<div class="field"><label>${l}</label>${t==='select'?`<select data-f="${k}">${op.map(([v,x])=>`<option value="${safe(v)}">${safe(x)}</option>`).join('')}</select>`:`<input data-f="${k}" type="${t}" ${t==='number'?'min="0"':''} ${d?`value="${d}"`:''}>`}</div>`;
+function build(){
+ $('nav').innerHTML=TABS.filter(([k])=>!(M[k]&&M[k].a)||role==='admin').map(([k,l])=>`<button data-tab="${k}">${l||M[k].n}</button>`).join('');
+ $('tabs').innerHTML=`<section id="tab-dash" class="tab"><div class="stats" id="stats"></div><div class="card"><h3>Avance de la campaña</h3><div class="bar"><i id="pbar" style="width:0"></i></div><span class="muted" id="ptxt"></span></div></section>
+<section id="tab-campaign" class="tab card"><h2>Campaña</h2><p class="muted">El frasco de la página pública se arma con las piezas del Inventario de la campaña activa.</p><div class="fields"><div class="field"><label>Nombre</label><input id="ctitle" maxlength="120"></div><div class="field"><label>Meta de piezas</label><input id="meta" type="number" min="1"></div><div class="field"><label>Estado</label><select id="cstatus"><option value="draft">Borrador</option><option value="active">Activa (se muestra en la web)</option><option value="completed">Finalizada</option><option value="archived">Archivada</option></select></div></div><div class="actions"><button class="btn" id="saveCampaign">Guardar campaña</button></div></section>`+
+ Object.entries(M).map(([k,m])=>`<section id="tab-${k}" class="tab card"><h2>${m.n}</h2>${m.nof?'':`<div class="fields" id="f-${k}">${m.f.map(fld).join('')}</div><div class="actions"><button class="btn" data-add="${k}">Agregar</button></div>`}<div class="actions"><button class="btn alt sm" data-csv="${k}">Exportar CSV</button></div><div class="tw" id="l-${k}"></div></section>`).join('')+
+ `<section id="tab-gallery" class="tab card"><h2>Galería</h2><p class="muted">Fotografías autorizadas. Máx. 5 MB; JPG, PNG o WebP.</p><div class="fields"><div class="field"><label>Título</label><input id="photoTitle" maxlength="100"></div><div class="field"><label>Ubicación</label><select id="photoPlacement"><option value="gallery">Galería general</option><option value="hero">Portada</option><option value="impact">Nuestro impacto</option></select></div><div class="field"><label>Descripción</label><input id="photoDescription" maxlength="500"></div><div class="field"><label>Archivo</label><input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp"></div></div><label><input id="photoPublish" type="checkbox" style="width:auto"> Publicar en la página</label><div class="actions"><button class="btn" id="uploadPhoto">Subir fotografía</button></div><div id="galleryList"></div></section>`;
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>add(b.dataset.add));
+ document.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>csv(b.dataset.csv));
+ for(const k in M)if(M[k].f)M[k].f.forEach(([f,,t])=>{if(t==='date')document.querySelector(`#f-${k} [data-f=${f}]`).value=today()});
+ $('saveCampaign').onclick=saveCampaign;$('uploadPhoto').onclick=uploadPhoto;show('dash');
+}
+function show(k){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!=='tab-'+k));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===k));$('ttl').textContent=(TABS.find(t=>t[0]===k)||[])[1]||M[k].n;status('');if(k==='dash')loadDash()}
 async function requireAdmin(){
- const {data:{session:s}}=await db.auth.getSession();session=s;
+ const {data:{session:s}}=await db.auth.getSession();
  if(!s){$('loginCard').classList.remove('hidden');$('app').classList.add('hidden');return}
  const {data,error}=await db.from('profiles').select('role').eq('id',s.user.id).maybeSingle();
  if(error||!data||!['admin','editor'].includes(data.role)){await db.auth.signOut();status('Esta cuenta no está autorizada. Pide que la habiliten como equipo.','loginStatus');return}
- $('loginCard').classList.add('hidden');$('app').classList.remove('hidden');await loadAll();
+ role=data.role;$('who').textContent=s.user.email+' · '+(role==='admin'?'Coordinación':'Equipo');
+ $('loginCard').classList.add('hidden');$('app').classList.remove('hidden');build();await loadAll();
 }
-async function loadAll(){try{await loadCampaign();await Promise.all([loadInventory(),loadDonations(),loadExpenses(),loadGallery(),loadVolunteers()])}catch(e){status('No se pudieron cargar los datos: '+e.message)}}
+async function loadAll(){try{await loadCampaign();await Promise.all([...Object.keys(M).filter(k=>role==='admin'||!M[k].a).map(load),loadGallery()]);loadDash()}catch(e){status('No se pudieron cargar los datos: '+e.message)}}
+async function loadDash(){
+ const [inv,don,exp,tk,vo]=await Promise.all([sel('inventory_items','item_type,quantity,campaign_id'),role==='admin'?sel('donations','donation_type,amount'):[],role==='admin'?sel('expenses','amount'):[],sel('tasks','status'),role==='admin'?sel('volunteer_applications','status'):[]]);
+ const mine=inv.filter(x=>!campId||x.campaign_id===campId),sum=(a,f)=>a.reduce((s,x)=>s+Number(f(x)||0),0);
+ const tot=sum(mine,x=>x.quantity),goal=Number($('meta').value)||200,pct=Math.min(100,Math.round(tot/goal*100));
+ const inc=sum(don.filter(d=>d.donation_type==='money'),d=>d.amount),gas=sum(exp,e=>e.amount);
+ const S=[['Piezas',tot],['Corazones',sum(mine.filter(x=>x.item_type==='heart'),x=>x.quantity)],['Tutitos',sum(mine.filter(x=>x.item_type!=='heart'),x=>x.quantity)],['Tareas pendientes',tk.filter(t=>t.status!=='listo').length]];
+ if(role==='admin')S.push(['Aportes',money(inc)],['Gastos',money(gas)],['Saldo',money(inc-gas)],['Solicitudes nuevas',vo.filter(v=>v.status==='new').length]);
+ $('stats').innerHTML=S.map(([l,v])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+ $('pbar').style.width=pct+'%';$('ptxt').textContent=`${tot} de ${goal} piezas (${pct}%) · faltan ${Math.max(0,goal-tot)}`;
+}
 async function loadCampaign(){
  const {data,error}=await db.from('campaigns').select('*').order('created_at',{ascending:false});if(error)throw error;
  const c=data.find(x=>x.status==='active')||data[0];
  if(c){campId=c.id;$('ctitle').value=c.title;$('meta').value=c.goal_pieces;$('cstatus').value=c.status}else{$('ctitle').value='Campaña de tejidos';$('meta').value=200;$('cstatus').value='active'}
 }
+async function saveCampaign(){
+ const row={title:$('ctitle').value.trim()||'Campaña de tejidos',goal_pieces:Math.max(1,Number($('meta').value)||1),status:$('cstatus').value,updated_at:new Date().toISOString()};let error;
+ if(campId)({error}=await db.from('campaigns').update(row).eq('id',campId));else{const r=await db.from('campaigns').insert(row).select().single();error=r.error;if(r.data)campId=r.data.id}
+ status(error?'Error: '+error.message:'Campaña guardada. La web pública mostrará los cambios al recargar.');
+}
+/* ---- Motor de tablas editables ---- */
+async function load(k){
+ const m=M[k],{data,error}=await db.from(m.t).select('*').order(m.o,{ascending:false}).limit(300);if(error)throw error;rowsCache[k]=data;
+ const cell=(r,[f,,t,op])=>{const v=r[f]??'';if(t==='ro')return safe(f==='created_at'?new Date(v).toLocaleDateString('es-CL'):v||'—');
+  if(t==='select'){const L=op.some(([a])=>a===v)?op:[[v,v||'—'],...op];return `<select data-id="${r.id}" data-k="${f}">${L.map(([a,b])=>`<option value="${safe(a)}" ${a===v?'selected':''}>${safe(b)}</option>`).join('')}</select>`}
+  return `<input data-id="${r.id}" data-k="${f}" type="${t}" value="${safe(v)}" ${t==='number'?'min="0"':''}>`};
+ $('l-'+k).innerHTML=data.length?`<table><thead><tr>${m.c.map(c=>`<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>${data.map(r=>`<tr>${m.c.map(c=>`<td>${cell(r,c)}</td>`).join('')}<td><button class="btn alt sm" data-del="${r.id}">Eliminar</button></td></tr>`).join('')}</tbody></table>`:'<p class="muted" style="padding:14px">Aún no hay registros.</p>';
+ $('l-'+k).querySelectorAll('[data-k]').forEach(e=>e.onchange=async()=>{let v=e.value===''?null:e.value;if(e.type==='number'&&v!==null)v=Number(v);const {error}=await db.from(m.t).update({[e.dataset.k]:v}).eq('id',e.dataset.id);status(error?'Error: '+error.message:'Cambio guardado.')});
+ $('l-'+k).querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('¿Eliminar este registro?'))return;const {error}=await db.from(m.t).delete().eq('id',b.dataset.del);status(error?'Error: '+error.message:'Registro eliminado.');await load(k);loadDash()});
+}
+async function add(k){
+ const m=M[k],row={};
+ document.querySelectorAll(`#f-${k} [data-f]`).forEach(e=>{row[e.dataset.f]=e.value===''?null:(e.type==='number'?Number(e.value):e.value.trim?e.value.trim():e.value)});
+ if(m.camp){if(!campId){status('Primero guarda la campaña (pestaña Campaña).');return}row.campaign_id=campId}
+ if(k==='inventory'&&!(row.quantity>0)){status('Indica una cantidad.');return}
+ const {error}=await db.from(m.t).insert(row);status(error?'Error: '+error.message:'Registro agregado.');
+ if(!error){document.querySelectorAll(`#f-${k} input:not([type=date])`).forEach(e=>e.value=e.type==='number'&&k==='inventory'?1:'');await load(k);loadDash()}
+}
+function csv(k){
+ const m=M[k],d=rowsCache[k]||[],q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const t=[m.c.map(c=>q(c[1])).join(',')].concat(d.map(r=>m.c.map(c=>q(r[c[0]])).join(','))).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download=m.t+'-'+today()+'.csv';a.click();
+}
+/* ---- Galería (igual que antes) ---- */
+async function uploadPhoto(){
+ const file=$('photoFile').files[0],placement=$('photoPlacement').value,title=$('photoTitle').value.trim(),description=$('photoDescription').value.trim();
+ if(!file){status('Selecciona una imagen.');return}if(file.size>5242880){status('La imagen supera los 5 MB.');return}
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)){status('Formato no permitido. Usa JPG, PNG o WebP.');return}
+ const path=Date.now()+'-'+crypto.randomUUID()+'.'+file.name.split('.').pop().toLowerCase();
+ const up=await db.storage.from(BUCKET).upload(path,file,{contentType:file.type,upsert:false});if(up.error){status('Error al subir: '+up.error.message);return}
+ const publish=$('photoPublish').checked;
+ if(placement==='hero'&&publish){const {error}=await db.from('gallery').update({is_published:false}).eq('placement','hero').eq('is_published',true);if(error){status('No se pudo actualizar la portada: '+error.message);return}}
+ const {error}=await db.from('gallery').insert({title:title||file.name,description:description||null,image_path:path,placement,is_published:publish});
+ if(error){status('La imagen se subió, pero no se pudo registrar: '+error.message);return}
+ status('Fotografía registrada correctamente.');['photoTitle','photoDescription','photoFile'].forEach(i=>$(i).value='');$('photoPublish').checked=false;await loadGallery();
+}
+async function loadGallery(){
+ const {data,error}=await db.from('gallery').select('*').order('created_at',{ascending:false}).limit(100);if(error)throw error;
+ const lb={hero:'Portada',impact:'Nuestro impacto',gallery:'Galería general'};
+ $('galleryList').innerHTML='<div class="gal">'+data.map(x=>`<article class="card"><img src="${safe(db.storage.from(BUCKET).getPublicUrl(x.image_path).data.publicUrl)}" alt=""><strong>${safe(x.title)}</strong><p class="muted" style="margin:4px 0">${safe(x.description||'Sin descripción')}</p><span class="tag ${x.is_published?'on':''}">${x.is_published?'Publicada':'Privada'}</span> <span class="tag">${lb[x.placement]||'Galería general'}</span><div class="actions"><button class="btn alt sm" data-pub="${safe(x.id)}" data-value="${!x.is_published}">${x.is_published?'Ocultar':'Publicar'}</button></div></article>`).join('')+'</div>';
+ document.querySelectorAll('[data-pub]').forEach(b=>b.onclick=async()=>{
+  const id=b.dataset.pub,publish=b.dataset.value==='true';
+  const {data:it,error:re}=await db.from('gallery').select('placement').eq('id',id).single();if(re){status('Error: '+re.message);return}
+  if(publish&&it.placement==='hero'){const {error:he}=await db.from('gallery').update({is_published:false}).eq('placement','hero').eq('is_published',true);if(he){status('Error al actualizar la portada: '+he.message);return}}
+  const {error}=await db.from('gallery').update({is_published:publish}).eq('id',id);status(error?'Error: '+error.message:'Estado actualizado.');await loadGallery();
+ });
+}
 $('login').onclick=async()=>{status('Ingresando…','loginStatus');const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){status('Correo o contraseña incorrectos.','loginStatus');return}await requireAdmin()};
 $('logout').onclick=async()=>{await db.auth.signOut();location.reload()};
-$('saveCampaign').onclick=async()=>{
- const row={title:$('ctitle').value.trim()||'Campaña de tejidos',goal_pieces:Math.max(1,Number($('meta').value)||1),status:$('cstatus').value,updated_at:new Date().toISOString()};
- let error;
- if(campId)({error}=await db.from('campaigns').update(row).eq('id',campId));
- else{const r=await db.from('campaigns').insert(row).select().single();error=r.error;if(r.data)campId=r.data.id}
- status(error?'Error: '+error.message:'Campaña guardada. La web pública mostrará los cambios al recargar.');
-};
-$('addInventory').onclick=async()=>{
- if(!campId){status('Primero guarda la campaña (pestaña Campaña).');return}
- const {error}=await db.from('inventory_items').insert({campaign_id:campId,item_type:$('pieceType').value,color:$('pieceColor').value,quantity:Number($('pieceQty').value),registered_at:$('pieceDate').value||today(),notes:$('pieceNotes').value.trim()||null});
- status(error?'Error: '+error.message:'Movimiento registrado.');if(!error){$('pieceQty').value=1;$('pieceNotes').value='';await loadInventory()}
-};
-async function loadInventory(){const {data,error}=await db.from('inventory_items').select('*').order('registered_at',{ascending:false}).limit(50);if(error)throw error;
- $('inventoryList').innerHTML=table(['Fecha','Tipo','Color','Cantidad','Observación'],data.map(x=>[x.registered_at,x.item_type==='heart'?'Corazón':'Tutito',colors[x.color]||x.color,x.quantity,x.notes||'—']))}
-$('addDonation').onclick=async()=>{
- const type=$('donType').value,d=$('donDesc').value.trim();
- const row={campaign_id:campId,donation_type:type,amount:type==='money'?Number($('donAmount').value):null,donation_date:$('donDate').value||today(),donor_name:$('donSource').value.trim()||null};
- if(type==='materials')row.material_description=d;else row.notes=d||null;
- const {error}=await db.from('donations').insert(row);status(error?'Error: '+error.message:'Donación registrada.');
- if(!error){$('donDesc').value='';$('donAmount').value='';$('donSource').value='';await loadDonations()}
-};
-async function loadDonations(){const {data,error}=await db.from('donations').select('*').order('donation_date',{ascending:false}).limit(50);if(error)throw error;
- $('donationList').innerHTML=table(['Fecha','Tipo','Descripción','Monto'],data.map(x=>[x.donation_date,x.donation_type==='money'?'Monetaria':'Materiales',x.material_description||x.notes||'—',money(x.amount)]))}
-$('addExpense').onclick=async()=>{
- const {error}=await db.from('expenses').insert({campaign_id:campId,amount:Number($('expAmount').value),description:$('expDesc').value.trim(),expense_date:$('expDate').value||today()});
- status(error?'Error: '+error.message:'Gasto registrado.');if(!error){$('expAmount').value='';$('expDesc').value='';await loadExpenses()}
-};
-async function loadExpenses(){const {data,error}=await db.from('expenses').select('*').order('expense_date',{ascending:false}).limit(50);if(error)throw error;
- $('expenseList').innerHTML=table(['Fecha','Descripción','Monto'],data.map(x=>[x.expense_date,x.description,money(x.amount)]))}
-$('uploadPhoto').onclick=async()=>{
-  const file=$('photoFile').files[0];
-  const placement=$('photoPlacement').value;
-  const title=$('photoTitle').value.trim();
-  const description=$('photoDescription').value.trim();
-
-  if(!file){status('Selecciona una imagen.');return}
-  if(file.size>5242880){status('La imagen supera los 5 MB.');return}
-  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
-    status('Formato no permitido. Usa JPG, PNG o WebP.');
-    return;
-  }
-
-  const path=Date.now()+'-'+crypto.randomUUID()+'.'+file.name.split('.').pop().toLowerCase();
-
-  const up=await db.storage.from(BUCKET).upload(path,file,{
-    contentType:file.type,
-    upsert:false
-  });
-
-  if(up.error){
-    status('Error al subir: '+up.error.message);
-    return;
-  }
-
-  const publish=$('photoPublish').checked;
-
-  // La portada solo puede tener una fotografía publicada.
-  if(placement==='hero' && publish){
-    const {error}=await db.from('gallery')
-      .update({is_published:false})
-      .eq('placement','hero')
-      .eq('is_published',true);
-
-    if(error){
-      status('La imagen se subió, pero no se pudo actualizar la portada: '+error.message);
-      return;
-    }
-  }
-
-  const {error}=await db.from('gallery').insert({
-    title:title||file.name,
-    description:description||null,
-    image_path:path,
-    placement,
-    is_published:publish
-  });
-
-  if(error){
-    status('La imagen se subió, pero no se pudo registrar: '+error.message);
-    return;
-  }
-
-  status('Fotografía registrada correctamente.');
-
-  $('photoTitle').value='';
-  $('photoDescription').value='';
-  $('photoFile').value='';
-  $('photoPublish').checked=false;
-
-  await loadGallery();
-};
-async function loadGallery(){
-  const {data,error}=await db.from('gallery')
-    .select('*')
-    .order('created_at',{ascending:false})
-    .limit(100);
-
-  if(error)throw error;
-
-  const labels={
-    hero:'Portada',
-    impact:'Nuestro impacto',
-    gallery:'Galería general'
-  };
-
-  $('galleryList').innerHTML='<div class="grid">'+data.map(x=>{
-    const url=db.storage.from(BUCKET).getPublicUrl(x.image_path).data.publicUrl;
-
-    return `
-      <article class="card" style="padding:14px">
-        <img class="thumb"
-  style="width:100%;height:220px;object-fit:contain;background:#fff8f5"
-  src="${safe(url)}" alt="">
-        <strong>${safe(x.title)}</strong>
-        <p>${safe(x.description||'Sin descripción')}</p>
-        <p><strong>Ubicación:</strong> ${labels[x.placement]||'Galería general'}</p>
-        <p>${x.is_published?'Publicada':'Privada'}</p>
-        <button class="btn alt"
-          data-pub="${safe(x.id)}"
-          data-value="${!x.is_published}">
-          ${x.is_published?'Ocultar':'Publicar'}
-        </button>
-      </article>`;
-  }).join('')+'</div>';
-
-  document.querySelectorAll('[data-pub]').forEach(b=>{
-    b.onclick=async()=>{
-      const id=b.dataset.pub;
-      const publish=b.dataset.value==='true';
-
-      const {data:item,error:readError}=await db.from('gallery')
-        .select('placement')
-        .eq('id',id)
-        .single();
-
-      if(readError){
-        status('Error: '+readError.message);
-        return;
-      }
-
-      // Evita que existan dos portadas publicadas.
-      if(publish && item.placement==='hero'){
-        const {error:hideError}=await db.from('gallery')
-          .update({is_published:false})
-          .eq('placement','hero')
-          .eq('is_published',true);
-
-        if(hideError){
-          status('Error al actualizar la portada: '+hideError.message);
-          return;
-        }
-      }
-
-      const {error}=await db.from('gallery')
-        .update({is_published:publish})
-        .eq('id',id);
-
-      status(error?'Error: '+error.message:'Estado actualizado.');
-      await loadGallery();
-    };
-  });
-}
-async function loadVolunteers(){const {data,error}=await db.from('volunteer_applications').select('*').order('created_at',{ascending:false}).limit(100);if(error)throw error;
- $('volunteerList').innerHTML=table(['Fecha','Nombre','Correo','Interés','Estado'],data.map(x=>[new Date(x.created_at).toLocaleDateString('es-CL'),x.full_name,x.email,x.participation_type||'—',x.status]))}
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!=='tab-'+b.dataset.tab))});
-$('pieceColor').innerHTML=Object.entries(colors).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-['pieceDate','donDate','expDate'].forEach(i=>$(i).value=today());
 if(!cfg.url||!cfg.anonKey||!window.supabase){status('Falta completar supabase-config.js.','loginStatus');$('login').disabled=true}else{db=window.supabase.createClient(cfg.url,cfg.anonKey);requireAdmin()}
-</script></body></html>
+</script>
+<!-- SQL (ejecutar una vez en Supabase > SQL Editor), para los módulos nuevos:
+create table alliances(id uuid primary key default gen_random_uuid(),name text,kind text,contact text,status text,next_follow_up date,notes text,created_at timestamptz default now());
+create table tasks(id uuid primary key default gen_random_uuid(),title text,role text,assignee text,due_date date,status text default 'pendiente',created_at timestamptz default now());
+create table contact_messages(id uuid primary key default gen_random_uuid(),name text,email text,message text,status text default 'nuevo',created_at timestamptz default now());
+alter table volunteer_applications add column if not exists notes text;
+alter table alliances enable row level security; alter table tasks enable row level security; alter table contact_messages enable row level security;
+create policy "equipo" on alliances for all to authenticated using (exists(select 1 from profiles where id=auth.uid() and role in('admin','editor')));
+create policy "equipo" on tasks for all to authenticated using (exists(select 1 from profiles where id=auth.uid() and role in('admin','editor')));
+create policy "admin" on contact_messages for all to authenticated using (exists(select 1 from profiles where id=auth.uid() and role='admin'));
+create policy "publico envia" on contact_messages for insert to anon with check (true);
+-->
+</body></html>
