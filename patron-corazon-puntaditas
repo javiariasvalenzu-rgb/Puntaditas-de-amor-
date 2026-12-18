@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Patrón paso a paso para tejer los corazoncitos de Puntaditas de Amor.">
+<title>Patrón de corazoncito | Puntaditas de Amor</title>
+<style>
+:root{
+  --bg:#fff8f5;--paper:#fffdfb;--ink:#50383d;--muted:#806c70;
+  --line:#efdadd;--rose:#c95775;--rose-soft:#f9e8ec;
+  --lilac:#eee9f6;--sage:#eaf0e8;--shadow:0 12px 32px rgba(91,55,65,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif;line-height:1.65}
+a{color:inherit}
+header{padding:18px 5%;background:rgba(255,253,251,.94);border-bottom:1px solid var(--line)}
+.nav{max-width:1120px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-family:Georgia,serif;font-size:1.25rem;font-weight:bold;text-decoration:none}
+.back{font-size:.92rem;color:var(--rose);text-decoration:none;font-weight:700}
+main{max-width:1000px;margin:0 auto;padding:44px 22px 70px}
+.hero{text-align:center;padding:24px 18px 34px}
+.eyebrow{color:var(--rose);font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.2}
+h1{font-size:clamp(2.1rem,5vw,3.5rem);margin:10px 0}
+.hero p{max-width:680px;margin:0 auto;color:var(--muted)}
+.pill{display:inline-block;background:var(--rose-soft);color:#a94360;padding:5px 12px;border-radius:30px;font-size:.8rem;font-weight:700;margin-top:18px}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:24px}
+.btn{display:inline-block;padding:12px 19px;border-radius:999px;text-decoration:none;font-weight:700;border:1px solid var(--rose);background:var(--rose);color:white}
+.btn.secondary{background:white;color:var(--rose)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:22px 0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:23px;box-shadow:var(--shadow)}
+.card h2{font-size:1.45rem;margin:0 0 12px}
+.card h3{font-size:1.12rem;margin:20px 0 8px}
+.card p,.card li{color:var(--muted)}
+ul,ol{padding-left:22px}
+li{margin:5px 0}
+.note{background:var(--rose-soft);border-radius:14px;padding:15px 17px;margin:14px 0;color:var(--ink)}
+.note.sage{background:var(--sage)}
+.note.lilac{background:var(--lilac)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.step{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px}
+.step-number{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--rose-soft);color:var(--rose);font-weight:800}
+.step h3{margin:12px 0 8px}
+.step p{color:var(--muted);margin:0}
+.checklist label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;color:var(--muted)}
+.checklist input{accent-color:var(--rose);margin-top:5px}
+footer{text-align:center;padding:26px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+@media(max-width:700px){.grid,.steps{grid-template-columns:1fr}main{padding-top:24px}.card{padding:19px}}
+@media print{
+ body{background:white}.actions,header,.pill{display:none!important}
+ main{max-width:none;padding:0}.card,.step{box-shadow:none;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+  <nav class="nav">
+    <a class="brand" href="index.html">Puntaditas de Amor</a>
+    <a class="back" href="index.html#recursos">← Volver a recursos</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="eyebrow">Biblioteca de recursos · Crochet</div>
+    <h1>Cómo tejer los corazoncitos</h1>
+    <p>Guía paso a paso para elaborar los pequeños corazones tejidos que forman parte de nuestros recuerdos simbólicos.</p>
+    <span class="pill">Para personas que conocen los puntos básicos de crochet</span>
+    <div class="actions">
+      <a class="btn" href="triptico_corazones_puntaditas.pdf" download>Descargar tríptico PDF</a>
+      <button class="btn secondary" onclick="window.print()">Imprimir esta guía</button>
+    </div>
+  </section>
+
+  <div class="note">
+    <strong>Antes de empezar.</strong> Puntaditas de Amor es una iniciativa solidaria independiente. Tejemos corazones y cuadraditos a crochet para las cajitas de recuerdos que el equipo del Hospital Regional de Concepción ofrece voluntariamente a familias que viven una pérdida gestacional o perinatal. Son recuerdos simbólicos: algunas familias pueden sentirlos significativos. Cada pieza se teje con cuidado y respeto.
+  </div>
+
+  <section class="grid">
+    <article class="card">
+      <h2>Materiales</h2>
+      <ul>
+        <li>Hilo de algodón de aproximadamente 2,2 mm de grosor. También sirve lana o un hilo más fino.</li>
+        <li>Gancho de 2 a 2,2 mm.</li>
+        <li>Relleno de silicona o de cojín. Se necesita muy poquito.</li>
+        <li>Tijeras.</li>
+      </ul>
+      <div class="note lilac"><strong>Importante:</strong> no necesitas pieza de llavero, argolla ni alicate. El video de referencia utiliza esos elementos para hacer un llavero; en este proyecto se utiliza solamente el corazoncito.</div>
+      <h3>Medida orientativa</h3>
+      <p>Los corazones pequeños han medido aproximadamente 6 × 8 cm. El tamaño final depende del grosor del hilo y de la tensión del tejido.</p>
+    </article>
+
+    <article class="card">
+      <h2>Abreviaturas</h2>
+      <ul>
+        <li><strong>am:</strong> anillo mágico</li>
+        <li><strong>cad:</strong> cadeneta</li>
+        <li><strong>pd:</strong> punto deslizado</li>
+        <li><strong>pb:</strong> punto bajo</li>
+        <li><strong>pa:</strong> punto alto</li>
+        <li><strong>pad:</strong> punto alto doble</li>
+      </ul>
+      <div class="note sage"><strong>Consejo:</strong> teje a tu ritmo. No hay apuro ni plazo fijo. También es una buena forma de aprovechar restos de hilo.</div>
+    </article>
+  </section>
+
+  <section>
+    <h2>El patrón: tres vueltas</h2>
+    <p>El corazón se trabaja inicialmente en una sola pieza, dentro del anillo mágico.</p>
+    <div class="steps">
+      <article class="step">
+        <span class="step-number">1</span>
+        <h3>Vuelta 1</h3>
+        <ol>
+          <li>Haz un <strong>am</strong> y apriétalo bien.</li>
+          <li>Haz 3 cad.</li>
+          <li>Teje 3 pad dentro del anillo.</li>
+          <li>Teje 4 pa.</li>
+          <li>Teje 1 pad: esta será la punta del corazón.</li>
+          <li>Del otro lado, como espejo: 4 pa y 3 pad.</li>
+          <li>Haz 3 cad. Tira de la hebra corta para cerrar el anillo y haz 1 pd en el centro del am.</li>
+        </ol>
+      </article>
+      <article class="step">
+        <span class="step-number">2</span>
+        <h3>Vuelta 2</h3>
+        <ol>
+          <li>En el espacio de las 3 cad: 2 pb.</li>
+          <li>En cada uno de los 3 pad: 3 pa.</li>
+          <li>1 pa en cada uno de los 3 pa siguientes y 2 pa en el cuarto.</li>
+          <li>En la punta: 1 pa, 1 pad y 1 pa en el mismo espacio.</li>
+          <li>Del otro lado, al revés: 2 pa en el primer punto y 1 pa en cada uno de los 3 siguientes.</li>
+          <li>3 pa en cada uno de los 3 pad.</li>
+          <li>2 pb en el espacio de las cad del inicio y 1 pd en el centro del corazón.</li>
+        </ol>
+      </article>
+      <article class="step">
+        <span class="step-number">3</span>
+        <h3>Vuelta 3</h3>
+        <ol>
+          <li>1 pb en cada uno de los 2 pb de la vuelta anterior y 1 pb en el primer pa.</li>
+          <li>2 pa en cada uno de los 8 puntos siguientes (16 pa).</li>
+          <li>1 pa en cada uno de los 6 puntos siguientes.</li>
+          <li>En la punta: 1 pa, 1 pad y 1 pa en el mismo punto.</li>
+          <li>Del otro lado, como espejo: 1 pa en cada uno de los 6 puntos siguientes.</li>
+          <li>2 pa en cada uno de los 8 puntos siguientes (16 pa).</li>
+          <li>1 pb en el pa que queda y 1 pb en cada uno de los 2 pb de la vuelta anterior.</li>
+          <li>1 pd en el centro, estira la hebra, corta y remata.</li>
+        </ol>
+      </article>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:22px">
+    <h2>Unir, rellenar y terminar</h2>
+    <ol>
+      <li>Teje <strong>dos corazones iguales</strong>.</li>
+      <li>Enfréntalos por el revés, de modo que el lado más bonito quede hacia afuera.</li>
+      <li>Con hebra nueva, haz un nudo corredizo y une ambas piezas con pb, tomando a la vez la cadenita del borde de cada corazón.</li>
+      <li>Deja una abertura y pon un poquito de relleno, empujándolo con los dedos y dándole forma.</li>
+      <li>Sigue con pb hasta cerrar todo el corazón.</li>
+      <li>Termina con 1 pd, estira la hebra, corta y remata.</li>
+    </ol>
+    <div class="note"><strong>Consejos de terminación</strong>
+      <ul>
+        <li>Antes de empezar los pb de unión, elige el lado que más te guste para que quede hacia afuera.</li>
+        <li>No rellenes de más: si queda muy grueso, se abre el punto y se ve el relleno blanco.</li>
+        <li>Tira un poco de la hebra corta al terminar cada vuelta para que quede bien unida.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="grid">
+    <article class="card checklist">
+      <h2>Revisión antes de entregar</h2>
+      <p>Utiliza esta lista como recordatorio antes de coordinar la entrega.</p>
+      <label><input type="checkbox"> Tejí dos corazones iguales.</label>
+      <label><input type="checkbox"> Las dos piezas están unidas y bien cerradas.</label>
+      <label><input type="checkbox"> El relleno es discreto y no sobresale.</label>
+      <label><input type="checkbox"> Las hebras están rematadas.</label>
+      <label><input type="checkbox"> La pieza está limpia y en buen estado.</label>
+    </article>
+    <article class="card">
+      <h2>¿Quieres colaborar?</h2>
+      <p>Cuando tengas piezas listas, escríbenos por Instagram para coordinar la entrega. Teje a tu ritmo: no hay apuro ni plazo fijo.</p>
+      <div class="actions" style="justify-content:flex-start">
+        <a class="btn" href="https://www.instagram.com/puntaditas.de.amor.cpp/" target="_blank" rel="noopener">Contactar por Instagram</a>
+      </div>
+      <p style="font-size:.85rem">Este recurso acompaña el tríptico original. El tutorial audiovisual mencionado en el folleto es de un tercero; Puntaditas de Amor no tiene relación con su autor y está trabajando en un tutorial propio.</p>
+    </article>
+  </section>
+</main>
+
+<footer>
+  <strong>Puntaditas de Amor</strong><br>
+  Tejiendo redes de acompañamiento.
+</footer>
+</body>
+</html>
