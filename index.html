@@ -668,12 +668,27 @@ document.getElementById("contactForm").addEventListener("submit",async event=>{
   try{
     const client=window.supabase.createClient(cfg.url,cfg.anonKey);
 
-    const {error}=await client.from("volunteer_applications").insert({
-      full_name:form.elements["name"].value.trim(),
-      email:form.elements["email"].value.trim(),
-      participation_type:form.elements["reason"].value,
-      message:form.elements["message"].value.trim()||null
-    });
+    const reason=form.elements["reason"].value;
+    const fullName=form.elements["name"].value.trim();
+    const contact=form.elements["email"].value.trim();
+    const message=form.elements["message"].value.trim();
+
+    /* Voluntariado y donaciones → postulaciones.
+       Consultas, instituciones y otros → bandeja de consultas. */
+    const isApplication=["Quiero ser voluntaria/o","Quiero donar materiales"].includes(reason);
+
+    const {error}=isApplication
+      ? await client.from("volunteer_applications").insert({
+          full_name:fullName,
+          email:contact,
+          participation_type:reason,
+          message:message||null
+        })
+      : await client.from("contact_messages").insert({
+          name:fullName,
+          email:contact,
+          message:"["+reason+"] "+message
+        });
 
     if(error) throw error;
 
