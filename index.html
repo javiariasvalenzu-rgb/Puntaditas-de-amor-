@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="es">
 <head>
@@ -126,8 +125,6 @@ p{margin:.45em 0 1em}
 .history-body h3{margin:0 0 8px}
 .history-body p{color:var(--muted);font-size:.92rem;margin:0}
 .history-date{display:block;color:var(--rose-dark);font-size:.75rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
-@media(max-width:760px){.campaign-history{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.campaign-history{grid-template-columns:1fr}}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center}
 .soft-panel{padding:30px;background:var(--lavender-soft);border-radius:26px}
 .soft-panel.sage{background:var(--sage-soft)}
@@ -137,10 +134,30 @@ p{margin:.45em 0 1em}
 .step p{margin:2px 0;color:var(--muted);font-size:.92rem}
 .resource-grid,.news-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .resource-card,.news-card{overflow:hidden}
-.resource-art{height:150px;background:linear-gradient(135deg,#f3e7ef,#fff1ed);display:grid;place-items:center;font-size:56px}
-.resource-body,.news-body{padding:20px}
+
+/* Espacio de imagen/ícono dentro de las tarjetas (tamaño fijo, sin texto encima) */
+.resource-art{
+  height:150px;
+  background:linear-gradient(135deg,#f3e7ef,#fff1ed);
+  display:grid;
+  place-items:center;
+  font-size:56px;
+  overflow:hidden;
+  position:relative;
+}
+.resource-art img{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+
+.resource-body,.news-body{padding:20px;background:#fff}
 .resource-body p,.news-body p{font-size:.9rem;color:var(--muted)}
 .resource-body a,.news-body a{color:var(--rose-dark);font-weight:750;text-decoration:none}
+.resource-body .btn-secondary{color:#6d5876}
 .news-date{font-size:.76rem;color:var(--muted);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .cta-band{background:linear-gradient(120deg,#d85a7a,#a88bb3);color:white;border-radius:28px;padding:38px;display:flex;align-items:center;justify-content:space-between;gap:25px}
 .cta-band h2{font-size:clamp(1.8rem,4vw,2.7rem);margin:0 0 8px}
@@ -176,6 +193,7 @@ textarea{min-height:110px;resize:vertical}
  .quick-grid{grid-template-columns:1fr}.three-grid,.resource-grid,.news-grid{grid-template-columns:1fr 1fr}
  .impact-grid{grid-template-columns:repeat(2,1fr)}
 }
+@media(max-width:760px){.campaign-history{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){
  .container{width:min(100% - 28px,1120px)}
  .section{padding:62px 0}.hero{padding:40px 0}
@@ -187,39 +205,8 @@ textarea{min-height:110px;resize:vertical}
  .footer-grid{grid-template-columns:1fr;gap:22px}
  .jar-card{padding:20px 12px}
 }
-  <style>
-  /* Aquí están tus estilos anteriores */
-
-  .news-image {
-    width: 100%;
-    height: 220px;
-    overflow: hidden;
-    padding: 0;
-    position: relative;
-    display: block;
-  }
-
-  .news-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-
-  .news-body {
-    position: relative;
-    z-index: 1;
-    padding: 20px;
-    background: white;
-  }
-  .resource-art img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-}
+@media(max-width:520px){.campaign-history{grid-template-columns:1fr}}
 </style>
-
 </head>
 
 <body>
@@ -267,17 +254,7 @@ textarea{min-height:110px;resize:vertical}
 <section class="quick-strip">
   <div class="container quick-grid">
     <div class="card quick-item"><span class="quick-icon">🧶</span><div><strong>Tejemos recuerdos</strong><small>Piezas elaboradas con dedicación.</small></div></div>
-   
-<div class="card quick-item">
-  <span class="quick-icon">
-    <img src="primera-entrega.jpg" alt="Tejidos de Puntaditas de Amor">
-  </span>
-  <div>
-    <strong>Sumamos voluntades</strong>
-    <small>Una comunidad que acompaña.</small>
-  </div>
-</div>
-
+    <div class="card quick-item"><span class="quick-icon">♡</span><div><strong>Sumamos voluntades</strong><small>Una comunidad que acompaña.</small></div></div>
     <div class="card quick-item"><span class="quick-icon">✿</span><div><strong>Colaboramos en red</strong><small>Trabajo junto a equipos e instituciones.</small></div></div>
   </div>
 </section>
@@ -296,7 +273,7 @@ textarea{min-height:110px;resize:vertical}
       <div class="steps">
         <div class="step"><span class="step-num">1</span><div><strong>Empatía y respeto</strong><p>Reconocer la experiencia y las necesidades de cada familia, sin imponer formas de vivir el duelo.</p></div></div>
         <div class="step"><span class="step-num">2</span><div><strong>Trabajo comunitario</strong><p>Conectar personas, voluntades e instituciones alrededor de una causa compartida.</p></div></div>
-        <div class="step"><span class="step-num">3</span><div><strong>Commiso y transparencia</strong><p>Organizar los aportes con responsabilidad y comunicar cómo se utilizan.</p></div></div>
+        <div class="step"><span class="step-num">3</span><div><strong>Compromiso y transparencia</strong><p>Organizar los aportes con responsabilidad y comunicar cómo se utilizan.</p></div></div>
       </div>
     </div>
   </div>
@@ -323,8 +300,8 @@ textarea{min-height:110px;resize:vertical}
       </ul>
       <div class="budget-box">
         <strong>Presupuesto inicial estimado</strong>
-        <div class="budget-line"><span> ovillos de lana</span><strong>$49.000</strong></div>
-        <div class="budget-line"><span> algodón sintético </span><strong>$4.000</strong></div>
+        <div class="budget-line"><span>Ovillos de lana</span><strong>$49.000</strong></div>
+        <div class="budget-line"><span>Algodón sintético</span><strong>$4.000</strong></div>
         <div class="budget-line"><span>Reserva para despacho, comisiones y variaciones</span><strong>$29.000</strong></div>
         <div class="budget-line"><span>Total estimado</span><strong>$75.000</strong></div>
       </div>
@@ -338,7 +315,7 @@ textarea{min-height:110px;resize:vertical}
   <div class="container">
     <div class="section-head">
       <span class="eyebrow">Nuestro trabajo</span>
-      <h2>Pequeñas piezas, un pósito compartido.</h2>
+      <h2>Pequeñas piezas, un propósito compartido.</h2>
       <p>Las contribuciones se organizan para apoyar iniciativas de acompañamiento respetuoso en coordinación con instituciones y equipos de salud.</p>
     </div>
     <div class="three-grid">
@@ -375,40 +352,27 @@ textarea{min-height:110px;resize:vertical}
       <p>No necesitas saber tejer para ser parte. Cada aporte puede ayudar a sostener esta red comunitaria.</p>
     </div>
 
-<div class="three-grid">
+    <div class="three-grid">
+      <article class="card info-card">
+        <div class="info-icon">🧶</div>
+        <h3>Teje y dona</h3>
+        <p>Confecciona corazones o tutitos siguiendo nuestras indicaciones y patrones.</p>
+        <a class="btn btn-secondary" href="#recursos">Ver patrones</a>
+      </article>
 
-  <article class="card info-card">
-    <div class="info-icon">🧶</div>
-    <h3>Teje y dona</h3>
-    <p>Confecciona corazones o tutitos siguiendo nuestras indicaciones y patrones.</p>
-    <a class="btn btn-secondary" href="#recursos">
-      Ver patrones
-    </a>
-  </article>
+      <article class="card info-card">
+        <div class="info-icon">♡</div>
+        <h3>Aporta materiales o dinero</h3>
+        <p>Colabora con lana, relleno u otros materiales, o realiza un aporte mediante nuestra campaña.</p>
+        <a class="btn btn-secondary" href="https://www.solidarice.cl/d/8ef084?via=link&amp;de=panel" target="_blank" rel="noopener noreferrer">Ir a Solidarice ↗</a>
+      </article>
 
-  <article class="card info-card">
-    <div class="info-icon">♡</div>
-    <h3>Aporta materiales o dinero</h3>
-    <p>Colabora con lana, relleno u otros materiales, o realiza un aporte mediante nuestra campaña.</p>
-    <a class="btn btn-secondary"
-       href="https://www.solidarice.cl/d/8ef084?via=link&amp;de=panel"
-       target="_blank"
-       rel="noopener noreferrer">
-      Ir a Solidarice ↗
-    </a>
-  </article>
-
-  <article class="card info-card">
-    <div class="info-icon">✿</div>
-    <h3>Participa y difunde</h3>
-    <p>Únete a las convocatorias, comparte nuestras actividades o propón una colaboración institucional.</p>
-    <a class="btn btn-secondary" href="#contacto">
-      Contactar al equipo
-    </a>
-  </article>
-
-</div>
-
+      <article class="card info-card">
+        <div class="info-icon">✿</div>
+        <h3>Participa y difunde</h3>
+        <p>Únete a las convocatorias, comparte nuestras actividades o propón una colaboración institucional.</p>
+        <a class="btn btn-secondary" href="#contacto">Contactar al equipo</a>
+      </article>
     </div>
   </div>
 </section>
@@ -419,7 +383,7 @@ textarea{min-height:110px;resize:vertical}
       <span class="eyebrow">Transparencia</span>
       <h2>La confianza también se construye puntada a puntada.</h2>
       <p class="muted">Queremos comunicar con claridad cómo se reciben y utilizan los aportes. Por eso publicaremos resúmenes de campañas, compras de materiales y entregas realizadas.</p>
-      <p class="muted">Los montos recaudados y ejecutados se informarán una vez conciliados con los registros y combantes correspondientes.</p>
+      <p class="muted">Los montos recaudados y ejecutados se informarán una vez conciliados con los registros y comprobantes correspondientes.</p>
       <a class="btn btn-outline" href="#contacto">Consultar por una campaña</a>
     </div>
     <div class="soft-panel sage">
@@ -433,68 +397,53 @@ textarea{min-height:110px;resize:vertical}
   </div>
 </section>
 
-
 <section class="section" id="recursos">
   <div class="container">
 
     <div class="section-head">
       <span class="eyebrow">Biblioteca comunitaria</span>
       <h2>Recursos para tejer y participar.</h2>
-      <p>
-        Este espacio reúne patrones, recomendaciones y materiales de apoyo
-        para quienes quieran sumarse desde distintos lugares.
-      </p>
+      <p>Este espacio reúne patrones, recomendaciones y materiales de apoyo para quienes quieran sumarse desde distintos lugares.</p>
     </div>
 
     <div class="resource-grid">
 
-      
-<!-- Patrón de corazón -->
-<article class="card resource-card">
-  <div class="resource-art">
-    <img src="ovillos.jpg" alt="Ovillos de lana de Puntaditas de Amor">
-  </div>
-  <div class="resource-body">
-    <span class="tag">Disponible</span>
-    <h3>Patrón de corazón</h3>
-    <p>
-      Instrucciones, materiales y medidas para confeccionar
-      corazones tejidos.
-    </p>
-    <a class="btn btn-secondary"
-       href="patron-corazon-puntaditas.html">
-      Ver patrón →
-    </a>
-  </div>
-</article>
+      <!-- Patrón de corazón -->
+      <article class="card resource-card">
+        <div class="resource-art">
+          <img src="ovillos.jpg" alt="Ovillos de lana de Puntaditas de Amor">
+        </div>
+        <div class="resource-body">
+          <span class="tag">Disponible</span>
+          <h3>Patrón de corazón</h3>
+          <p>Instrucciones, materiales y medidas para confeccionar corazones tejidos.</p>
+          <a class="btn btn-secondary" href="patron-corazon-puntaditas.html">Ver patrón →</a>
+        </div>
+      </article>
 
-<!-- Patrón de tutito -->
-<article class="card resource-card">
-  <div class="resource-art">▦</div>
-  <div class="resource-body">
-    <span class="tag">Próximamente</span>
-    <h3>Patrón de tutito</h3>
-    <p>
-      Orientaciones para elaborar cuadraditos tejidos
-      de manera uniforme.
-    </p>
+      <!-- Patrón de tutito -->
+      <article class="card resource-card">
+        <div class="resource-art">▦</div>
+        <div class="resource-body">
+          <span class="tag">Próximamente</span>
+          <h3>Patrón de tutito</h3>
+          <p>Orientaciones para elaborar cuadraditos tejidos de manera uniforme.</p>
+        </div>
+      </article>
+
+      <!-- Guía para colaborar -->
+      <article class="card resource-card">
+        <div class="resource-art">🧶</div>
+        <div class="resource-body">
+          <span class="tag">Próximamente</span>
+          <h3>Guía para colaborar</h3>
+          <p>Materiales recomendados, cuidados de las piezas y formas de entrega.</p>
+        </div>
+      </article>
+
+    </div>
   </div>
-</article>
-
-<!-- Guía para colaborar -->
-<article class="card resource-card">
-  <div class="resource-art">🧶</div>
-  <div class="resource-body">
-    <span class="tag">Próximamente</span>
-    <h3>Guía para colaborar</h3>
-    <p>
-      Materiales recomendados, cuidados de las piezas
-      y formas de entrega.
-    </p>
-  </div>
-</article>
-
-
+</section>
 
 <section class="section" id="noticias" style="padding-top:20px">
   <div class="container">
@@ -504,9 +453,18 @@ textarea{min-height:110px;resize:vertical}
       <p>Compartiremos campañas, entregas, actividades y agradecimientos.</p>
     </div>
     <div class="news-grid">
-      <article class="card news-card"><div class="resource-art"><img src="primera-entrega.jpg" alt="Tejidos de Puntaditas de Amor"></div><div class="news-body"><div class="news-date">4 noviembre 2026</div><h3>Primera entrega de tejidos</h3><p>198 piezas fueron entregadas al Hospital Regional de Concepción para las cajitas de recuerdos.</p></div></article>
-      <article class="card news-card"><div class="resource-art"><img src="Nuevas-manos.jpg" alt="Tejidos de Puntaditas de Amor"></div><div class="news-body"><div class="news-date">Campaña comunitaria</div><h3>Nuevas manos se suman</h3><p>Seguimos convocando a personas que quieran tejer, donar materiales o difundir la iniciativa.</p></div></article>
-      <article class="card news-card"><div class="resource-art">✿</div><div class="news-body"><div class="news-date">Colaboraciones</div><h3>Una red que crece</h3><p>Buscamos fortalecer el trabajo colaborativo con agrupaciones e instituciones.</p></div></article>
+      <article class="card news-card">
+        <div class="resource-art"><img src="primera-entrega.jpg" alt="Primera entrega de tejidos de Puntaditas de Amor"></div>
+        <div class="news-body"><div class="news-date">4 noviembre 2026</div><h3>Primera entrega de tejidos</h3><p>198 piezas fueron entregadas al Hospital Regional de Concepción para las cajitas de recuerdos.</p></div>
+      </article>
+      <article class="card news-card">
+        <div class="resource-art"><img src="Nuevas-manos.jpg" alt="Nuevas manos que se suman a Puntaditas de Amor"></div>
+        <div class="news-body"><div class="news-date">Campaña comunitaria</div><h3>Nuevas manos se suman</h3><p>Seguimos convocando a personas que quieran tejer, donar materiales o difundir la iniciativa.</p></div>
+      </article>
+      <article class="card news-card">
+        <div class="resource-art">✿</div>
+        <div class="news-body"><div class="news-date">Colaboraciones</div><h3>Una red que crece</h3><p>Buscamos fortalecer el trabajo colaborativo con agrupaciones e instituciones.</p></div>
+      </article>
     </div>
   </div>
 </section>
@@ -534,7 +492,7 @@ textarea{min-height:110px;resize:vertical}
       <p class="muted" style="font-size:.88rem">Tus datos se usan solo para responderte. Por favor no incluyas información clínica ni de familias atendidas.</p>
       <div class="form-grid">
         <div class="field"><label for="name">Nombre</label><input id="name" name="name" autocomplete="name" required></div>
-        <div class="field"><label for="email">Correo electrónico o celular </label><input id="email" name="email" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="email">Correo electrónico o celular</label><input id="email" name="email" type="text" autocomplete="email" required></div>
         <div class="field full"><label for="reason">Motivo del contacto</label><select id="reason" name="reason" required><option value="">Selecciona una opción</option><option>Quiero ser voluntaria/o</option><option>Quiero donar materiales</option><option>Represento a una institución</option><option>Quiero hacer una consulta</option><option>Otro</option></select></div>
         <div class="field full"><label for="message">Mensaje</label><textarea id="message" name="message" required></textarea></div>
         <div class="field full"><button class="btn btn-primary" type="submit">Enviar mensaje</button><p class="form-status" id="formStatus" role="status"></p></div>
@@ -758,8 +716,6 @@ document.getElementById("year").textContent=new Date().getFullYear();
 
     if(error) throw error;
 
-    console.log("Fotografías publicadas recibidas:",data);
-
     function publicUrl(path){
       if(!path) return null;
 
@@ -807,7 +763,6 @@ document.getElementById("year").textContent=new Date().getFullYear();
 
     if(!history.length){
       container.innerHTML="";
-      console.warn("No hay fotografías de impacto publicadas.");
       return;
     }
 
@@ -849,8 +804,6 @@ document.getElementById("year").textContent=new Date().getFullYear();
         </article>
       `;
     }).join("");
-
-    console.log("Historial de campañas cargado:",history.length);
 
   }catch(error){
     console.error("Error al cargar las fotografías de Supabase:",error);
