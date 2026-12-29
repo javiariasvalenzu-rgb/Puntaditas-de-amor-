@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Materiales, cuidados y formas de entrega para colaborar.">
+<title>Guía para colaborar | Puntaditas de Amor</title>
+<style>
+:root{--bg:#fff8f5;--paper:#fffdfb;--ink:#50383d;--muted:#806c70;--line:#efdadd;--rose:#c95775;--rose-soft:#f9e8ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif;line-height:1.65}
+a{color:inherit}header{padding:18px 5%;background:var(--paper);border-bottom:1px solid var(--line)}
+.nav{max-width:1120px;margin:auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{font-family:Georgia,serif;font-size:1.25rem;font-weight:bold;text-decoration:none}
+.back{color:var(--rose);text-decoration:none;font-weight:700;font-size:.92rem}
+main{max-width:800px;margin:auto;padding:44px 22px 70px}
+h1,h2{font-family:Georgia,serif;line-height:1.2}h1{font-size:clamp(2.1rem,5vw,3.2rem);text-align:center;margin:0 0 10px}
+.lead{text-align:center;color:var(--muted)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:23px;margin-top:18px;box-shadow:0 12px 32px rgba(91,55,65,.08)}
+.card h2{font-size:1.4rem;margin:0 0 10px}li{margin:5px 0;color:var(--muted)}
+.note{background:var(--rose-soft);border-radius:14px;padding:15px 17px;margin-top:18px}
+.btn{display:inline-block;padding:12px 19px;border-radius:999px;background:var(--rose);color:#fff;text-decoration:none;font-weight:700}
+footer{text-align:center;padding:26px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<header><nav class="nav"><a class="brand" href="index.html">Puntaditas de Amor</a><a class="back" href="index.html#recursos">← Volver a recursos</a></nav></header>
+<main>
+<h1>Guía para colaborar</h1>
+<p class="lead">Materiales, cuidados y formas de entrega.</p>
+<section class="card"><h2>Materiales</h2><ul><li>Lanas o hilos en tonos neutros o pasteles.</li><li>Relleno para los corazones.</li><li>Los corazones pequeños miden cerca de 6 × 8 cm.</li></ul></section>
+<section class="card"><h2>Cuidados de cada pieza</h2><ul><li>Limpia y en buen estado.</li><li>Hebras rematadas y terminaciones seguras.</li><li>Sin partes que se puedan desprender.</li><li>Relleno discreto, que no se vea.</li></ul></section>
+<section class="card"><h2>Formas de entrega</h2><p>Escríbenos antes para coordinar la entrega de tus piezas o materiales.</p><p><a class="btn" href="index.html#contacto">Escribirnos</a></p><p>También por Instagram: <a href="https://www.instagram.com/puntaditas.de.amor.ccp/" target="_blank" rel="noopener">@puntaditas.de.amor.ccp</a></p></section>
+</main>
+<footer><strong>Puntaditas de Amor</strong><br>Tejiendo redes de acompañamiento.</footer>
+</body>
+</html>
