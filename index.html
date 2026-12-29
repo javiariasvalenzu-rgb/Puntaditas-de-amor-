@@ -95,6 +95,26 @@ textarea{min-height:120px;resize:vertical}
 .site-footer a{text-decoration:none}
 @keyframes drop{from{transform:translateY(-340px)}to{transform:translateY(0)}}
 .fall{animation-name:drop;animation-timing-function:ease-in;animation-fill-mode:both}
+/* Equipo: tarjetas y fotografías */
+.team-heading{max-width:700px;margin:72px auto 36px;text-align:center}
+.team-heading h2{margin:.35em 0 .45em}
+.team-heading p{max-width:590px;margin-inline:auto}
+.team-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;align-items:stretch;margin:0 0 76px}
+.team-card{min-width:0;overflow:hidden;display:flex;flex-direction:column;background:rgba(255,255,255,.88);border:1px solid rgba(205,182,214,.45);border-radius:26px;box-shadow:0 14px 38px rgba(74,47,85,.08);transition:transform .25s ease,box-shadow .25s ease}
+.team-card:hover{transform:translateY(-5px);box-shadow:0 22px 44px rgba(74,47,85,.13)}
+.team-photo{display:block;width:100%;aspect-ratio:4/4.3;object-fit:cover;object-position:center 35%;background:linear-gradient(135deg,#F4ECF6,#F8DDE8)}
+.team-card-body{display:flex;flex:1;flex-direction:column;align-items:flex-start;padding:22px 24px 24px}
+.team-card h3{font-size:1.55rem;margin:0 0 7px}
+.team-role{margin:0 0 8px;color:var(--uva);font-weight:500}
+.team-profession{display:block;color:#786781;font-size:.91rem;line-height:1.5}
+.team-socials{display:flex;gap:10px;margin-top:auto;padding-top:20px}
+.team-socials a{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--bruma);color:var(--ciruela);transition:background .2s,color .2s,transform .2s}
+.team-socials a:hover{background:var(--ciruela);color:#fff;transform:translateY(-2px)}
+.team-socials svg{width:18px;height:18px}
+.team-card-featured{border-color:rgba(169,139,184,.65)}
+@media(max-width:860px){.team-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.team-heading{margin-top:56px}}
+@media(max-width:560px){.team-grid{grid-template-columns:1fr;max-width:420px;margin-inline:auto}.team-photo{aspect-ratio:5/4}.team-card-body{padding:20px}.team-heading{margin:48px auto 28px}}
+
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fall{animation:none}}
 @media(max-width:860px){
 .menu-toggle{display:block}
@@ -299,211 +319,65 @@ input,textarea,select{border-radius:18px}
 </div>
 
 <div class="team-grid">
-
-<!-- JAVIERA ARIAS -->
-<article class="team-card">
-
-  <img
-    src="javiera-arias.png"
-    alt="Javiera Arias"
-    class="team-photo"
-    loading="lazy"
-  >
-    >
-
-    <h3>Javiera Arias</h3>
-    <p class="team-role">Fundadora y coordinadora general</p>
-    <span class="team-profession">
-      Licenciada en Obstetricia y Puericultura
-    </span>
-
-    <!-- REDES SOCIALES JAVIERA -->
-    <div class="team-socials">
-
-    <!-- LINKEDIN JAVIERA -->
-<a
-  href="https://www.linkedin.com/in/javiera-arias-valenzuela-431412457/"
-  target="_blank"
-  rel="noopener noreferrer"
-  aria-label="LinkedIn de Javiera"
-  title="LinkedIn"
->
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.26 2.37 4.26 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/>
-        </svg>
-      </a>
-
-    </div>
-  </article>
-
-
-  <!-- MARÍA JOSÉ FERREIRA -->
   <article class="team-card">
-
-    <!-- IMAGEN MARÍA JOSÉ: reemplazar por la ruta de GitHub -->
-    <img
-      src="RUTA-IMAGEN-MARIA-JOSE"
-      alt="María José Ferreira"
-      class="team-photo"
-      loading="lazy"
-    >
-
-    <h3>María José Ferreira</h3>
-    <p class="team-role">Colaboradora / Difusión</p>
-    <span class="team-profession">
-      Licenciada en Psicología
-    </span>
-
-    <!-- REDES SOCIALES MARÍA JOSÉ -->
-    <div class="team-socials">
-
-      <a href="URL-LINKEDIN-MARIA-JOSE"
-         target="_blank" rel="noopener noreferrer"
-         aria-label="LinkedIn de María José" title="LinkedIn">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.26 2.37 4.26 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/>
-        </svg>
-      </a>
-
-      <a href="URL-INSTAGRAM-MARIA-JOSE"
-         target="_blank" rel="noopener noreferrer"
-         aria-label="Instagram de María José" title="Instagram">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/>
-          <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
-          <circle cx="18" cy="6" r="1.2" fill="currentColor"/>
-        </svg>
-      </a>
-
+    <img src="javiera-arias.png" alt="Javiera Arias Valenzuela" class="team-photo" loading="lazy">
+    <div class="team-card-body">
+      <h3>Javiera Arias Valenzuela</h3>
+      <p class="team-role">Fundadora y coordinadora general</p>
+      <span class="team-profession">Licenciada en Obstetricia y Puericultura</span>
+      <div class="team-socials">
+        <a href="https://www.linkedin.com/in/javiera-arias-valenzuela-431412457/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn de Javiera Arias Valenzuela" title="LinkedIn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.26 2.37 4.26 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg>
+        </a>
+      </div>
     </div>
   </article>
 
-
-  <!-- ANDREA GALLARDO -->
   <article class="team-card">
-
-    <!-- IMAGEN ANDREA: reemplazar por la ruta de GitHub -->
-    <img
-      src="RUTA-IMAGEN-ANDREA"
-      alt="Andrea Gallardo"
-      class="team-photo"
-      loading="lazy"
-    >
-
-    <h3>Andrea Gallardo</h3>
-    <p class="team-role">Acopio y registro</p>
-    <span class="team-profession">
-      Licenciada en Obstetricia y Puericultura
-    </span>
-
-    <!-- REDES SOCIALES ANDREA -->
-    <div class="team-socials">
-
-      <a href="URL-LINKEDIN-ANDREA"
-         target="_blank" rel="noopener noreferrer"
-         aria-label="LinkedIn de Andrea" title="LinkedIn">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.26 2.37 4.26 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/>
-        </svg>
-      </a>
-
-      <a href="URL-INSTAGRAM-ANDREA"
-         target="_blank" rel="noopener noreferrer"
-         aria-label="Instagram de Andrea" title="Instagram">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/>
-          <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
-          <circle cx="18" cy="6" r="1.2" fill="currentColor"/>
-        </svg>
-      </a>
-
+    <img src="maria-jose-ferreira-munoz.png" alt="María José Ferreira Muñoz" class="team-photo" loading="lazy">
+    <div class="team-card-body">
+      <h3>María José Ferreira Muñoz</h3>
+      <p class="team-role">Colaboradora / Difusión</p>
+      <span class="team-profession">Licenciada en Psicología</span>
+      <div class="team-socials">
+        <a href="https://www.linkedin.com/in/mar%C3%ADa-jos%C3%A9-ferreira-mu%C3%B1oz-8a5889325/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn de María José Ferreira Muñoz" title="LinkedIn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.26 2.37 4.26 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg>
+        </a>
+      </div>
     </div>
   </article>
 
-
-  <!-- MILLARAY -->
   <article class="team-card">
-
-    <!-- IMAGEN MILLARAY: reemplazar por la ruta de GitHub -->
-    <img
-      src="RUTA-IMAGEN-MILLARAY"
-      alt="Millaray"
-      class="team-photo"
-      loading="lazy"
-    >
-
-    <h3>Millaray</h3>
-    <p class="team-role">Encargada de alianzas</p>
-    <span class="team-profession">
-      Licenciada en Obstetricia y Puericultura
-    </span>
-
-    <!-- REDES SOCIALES MILLARAY -->
-    <div class="team-socials">
-
-      <a href="URL-LINKEDIN-MILLARAY"
-         target="_blank" rel="noopener noreferrer"
-         aria-label="LinkedIn de Millaray" title="LinkedIn">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.26 2.37 4.26 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/>
-        </svg>
-      </a>
-
-      <a href="URL-INSTAGRAM-MILLARAY"
-         target="_blank" rel="noopener noreferrer"
-         aria-label="Instagram de Millaray" title="Instagram">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/>
-          <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
-          <circle cx="18" cy="6" r="1.2" fill="currentColor"/>
-        </svg>
-      </a>
-
+    <img src="andrea-gallardo.png" alt="Andrea Gallardo" class="team-photo" loading="lazy">
+    <div class="team-card-body">
+      <h3>Andrea Gallardo</h3>
+      <p class="team-role">Acopio y registro</p>
+      <span class="team-profession">Licenciada en Obstetricia y Puericultura</span>
     </div>
   </article>
 
+  <article class="team-card">
+    <img src="millaray-donoso-belmar.png" alt="Millaray Donoso Belmar" class="team-photo" loading="lazy">
+    <div class="team-card-body">
+      <h3>Millaray Donoso Belmar</h3>
+      <p class="team-role">Encargada de alianzas</p>
+      <span class="team-profession">Licenciada en Obstetricia y Puericultura</span>
+      <div class="team-socials">
+        <a href="https://www.linkedin.com/in/millaray-donoso-belmar-57249b22b/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn de Millaray Donoso Belmar" title="LinkedIn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.26 2.37 4.26 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg>
+        </a>
+      </div>
+    </div>
+  </article>
 
-  <!-- PRISCILA -->
   <article class="team-card team-card-featured">
-
-    <!-- IMAGEN PRISCILA: reemplazar por la ruta de GitHub -->
-    <img
-      src="RUTA-IMAGEN-PRISCILA"
-      alt="Priscila, tejedora colaboradora principal"
-      class="team-photo"
-      loading="lazy"
-    >
-
-    <h3>Priscila</h3>
-    <p class="team-role">Tejedora colaboradora principal</p>
-    <span class="team-profession">
-      Colaboradora fundamental en la elaboración artesanal de tejidos.
-    </span>
-
-    <!-- REDES SOCIALES PRISCILA -->
-    <div class="team-socials">
-
-      <a href="URL-LINKEDIN-PRISCILA"
-         target="_blank" rel="noopener noreferrer"
-         aria-label="LinkedIn de Priscila" title="LinkedIn">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.26 2.37 4.26 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/>
-        </svg>
-      </a>
-
-      <a href="URL-INSTAGRAM-PRISCILA"
-         target="_blank" rel="noopener noreferrer"
-         aria-label="Instagram de Priscila" title="Instagram">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/>
-          <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
-          <circle cx="18" cy="6" r="1.2" fill="currentColor"/>
-        </svg>
-      </a>
-
+    <img src="priscila.png" alt="Priscila, tejedora colaboradora principal" class="team-photo" loading="lazy">
+    <div class="team-card-body">
+      <h3>Priscila</h3>
+      <p class="team-role">Tejedora colaboradora principal</p>
+      <span class="team-profession">Colaboradora fundamental en la elaboración artesanal de tejidos.</span>
     </div>
   </article>
-
 </div>
 
     <!-- PRINCIPIOS DEL PROYECTO -->
@@ -628,7 +502,7 @@ input,textarea,select{border-radius:18px}
    <span class="eyebrow">Contacto</span>
    <h2>Conectemos nuestras puntadas.</h2>
    <p class="muted">Si quieres ser voluntaria o voluntario, representas a una institución o tienes una consulta, escríbenos.</p>
-   <p><a class="text-link" href="https://www.instagram.com/puntaditas.de.amor.ccp" target="_blank" rel="noopener noreferrer">@puntaditas.de.amor.ccp</a></p>
+   <p><a class="text-link" href="https://www.instagram.com/puntaditas.de.amor.cpp" target="_blank" rel="noopener noreferrer">@puntaditas.de.amor.ccp</a></p>
   </div>
   <form id="contactForm">
    <div class="form-grid">
@@ -645,7 +519,7 @@ input,textarea,select{border-radius:18px}
 <footer class="site-footer">
  <div class="container footer-row">
   <span>© <span id="year"></span> Puntaditas de Amor · Concepción</span>
-  <div class="footer-links"><a href="#transparencia">Transparencia</a><a href="#contacto">Contacto</a><a href="https://www.instagram.com/puntaditas.de.amor.ccp" target="_blank" rel="noopener noreferrer">Instagram</a><a href="admin.html">Acceso equipo</a></div>
+  <div class="footer-links"><a href="#transparencia">Transparencia</a><a href="#contacto">Contacto</a><a href="https://www.instagram.com/puntaditas.de.amor.cpp" target="_blank" rel="noopener noreferrer">Instagram</a><a href="admin.html">Acceso equipo</a></div>
  </div>
 </footer>
 
