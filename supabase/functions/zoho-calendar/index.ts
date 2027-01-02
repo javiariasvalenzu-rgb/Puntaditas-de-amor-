@@ -93,6 +93,22 @@ Deno.serve(async (req) => {
       return reply({ connected: true, events: (out.events ?? []).filter((e: Record<string, unknown>) => e.uid) });
     }
 
+    if (body.action === 'create') {
+      if (!auth) return reply({ connected: false });
+      const title = String(body.title ?? '').trim(), date = String(body.date ?? '');
+      const start = String(body.start ?? ''), end = String(body.end ?? '');
+      const time = /^([01]\d|2[0-3]):[0-5]\d$/;
+      if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return reply({ error: 'Falta el título o la fecha.' });
+      if ((start || end) && !(time.test(start) && time.test(end) && end > start)) return reply({ error: 'Horario inválido.' });
+      const tk = await accessToken(auth);
+      if (!tk.access_token) return reply({ error: 'Zoho no entregó acceso: ' + (tk.error ?? '') });
+      const event = eventData({ title, due_date: date, start_time: start, end_time: end, role: body.type === 'Disponibilidad' ? 'Disponibilidad' : 'Actividad', assignee: String(body.who ?? '').trim().slice(0, 100), status: '' });
+      const res = await fetch(CAL + '?eventdata=' + encodeURIComponent(JSON.stringify(event)), { method: 'POST', headers: { Authorization: `Zoho-oauthtoken ${tk.access_token}` } });
+      const out = await res.json().catch(() => ({}));
+      if (!out.events?.[0]?.uid) return reply({ error: `Zoho no guardó el evento (${res.status} ${out.error?.[0]?.message ?? ''})` });
+      return reply({ ok: true });
+    }
+
     if (!['sync', 'delete'].includes(body.action)) return reply({ error: 'Acción no válida' }, 400);
     if (!auth) return reply({ connected: false });
     const { data: task } = await db.from('tasks').select('*').eq('id', body.id).maybeSingle();
