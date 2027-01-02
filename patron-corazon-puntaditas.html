@@ -3,78 +3,119 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Patrón paso a paso para tejer los corazoncitos de Puntaditas de Amor.">
-<title>Patrón de corazoncito | Puntaditas de Amor</title>
+<meta name="description" content="Patrón paso a paso para tejer el corazoncito de Puntaditas de Amor.">
+<title>Patrón del corazoncito | Puntaditas de Amor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%234A2F55' d='M12%2021s-8-5.2-8-11a4.5%204.5%200%200%201%208-2.8A4.5%204.5%200%200%201%2020%2010c0%205.8-8%2011-8%2011z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500&display=swap">
 <style>
-:root{
-  --bg:#fff8f5;--paper:#fffdfb;--ink:#50383d;--muted:#806c70;
-  --line:#efdadd;--rose:#c95775;--rose-soft:#f9e8ec;
-  --lilac:#eee9f6;--sage:#eaf0e8;--shadow:0 12px 32px rgba(91,55,65,.08);
-}
+:root{--marfil:#FBF8F5;--crema:#F7F2EC;--bruma:#F4ECF6;--lavanda:#CDB6D6;--rosa:#DBA8C3;--malva:#A98BB8;--uva:#6E5578;--ciruela:#4A2F55;--noche:#3B2443;--salvia:#E3EEE6;--serif:'Cormorant Garamond',Garamond,Georgia,serif;--sans:'Jost','Century Gothic',Arial,sans-serif;--sombra-suave:0 10px 30px rgba(74,47,85,.08);--sombra-media:0 18px 44px rgba(74,47,85,.14)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif;line-height:1.65}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 85% 10%,#eeddf2 0,transparent 38%),radial-gradient(circle at 6% 60%,#f7dfe9 0,transparent 36%),linear-gradient(180deg,var(--marfil),var(--crema) 45%,var(--marfil));color:var(--ciruela);font:400 1.02rem/1.7 var(--sans);-webkit-font-smoothing:antialiased}
 a{color:inherit}
-header{padding:18px 5%;background:rgba(255,253,251,.94);border-bottom:1px solid var(--line)}
-.nav{max-width:1120px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
-.brand{font-family:Georgia,serif;font-size:1.25rem;font-weight:bold;text-decoration:none}
-.back{font-size:.92rem;color:var(--rose);text-decoration:none;font-weight:700}
-main{max-width:1000px;margin:0 auto;padding:44px 22px 70px}
-.hero{text-align:center;padding:24px 18px 34px}
-.eyebrow{color:var(--rose);font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
-h1,h2,h3{font-family:Georgia,serif;line-height:1.2}
-h1{font-size:clamp(2.1rem,5vw,3.5rem);margin:10px 0}
-.hero p{max-width:680px;margin:0 auto;color:var(--muted)}
-.pill{display:inline-block;background:var(--rose-soft);color:#a94360;padding:5px 12px;border-radius:30px;font-size:.8rem;font-weight:700;margin-top:18px}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--malva);outline-offset:3px}
+.container{width:min(960px,calc(100% - 40px));margin-inline:auto}
+
+/* Cabecera igual a la portada */
+.site-header{position:sticky;top:0;z-index:30;padding:14px 0}
+.nav-wrap{position:relative;min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:0 14px 0 22px;background:rgba(255,255,255,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(205,182,214,.5);border-radius:99px;box-shadow:var(--sombra-suave)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand-mark{width:28px;height:28px;color:var(--malva);flex:none}
+.brand-name{font-family:var(--serif);font-weight:600;font-size:1.35rem;white-space:nowrap}
+.nav-links{display:flex;align-items:center;gap:22px}
+.nav-links a{text-decoration:none;font-size:.95rem}
+.nav-links a:not(.nav-cta):hover{text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--rosa)}
+.nav-links .nav-cta{background:var(--ciruela);color:#fff;padding:9px 20px;border-radius:99px}
+.menu-toggle{display:none;background:#fff;border:1px solid var(--lavanda);border-radius:99px;padding:8px 16px;color:var(--ciruela);cursor:pointer}
+@media(max-width:860px){
+  .menu-toggle{display:block}
+  .nav-links{display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;flex-direction:column;align-items:stretch;gap:14px;background:#fff;border:1px solid var(--lavanda);border-radius:26px;padding:20px 22px;box-shadow:var(--sombra-media)}
+  .nav-links.open{display:flex}
+}
+
+main{padding:36px 0 70px}
+.crumbs{font-size:.88rem;color:var(--uva);text-align:center}
+.crumbs a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rosa)}
+.eyebrow{display:inline-block;font-size:.74rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--uva);background:#fff;padding:7px 16px;border-radius:99px;box-shadow:var(--sombra-suave)}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(2.6rem,5vw,3.8rem);text-align:center;margin:18px 0 12px}
+h2{font-size:clamp(1.8rem,3vw,2.3rem);margin:0 0 14px}
+h3{font-size:1.3rem;margin:18px 0 8px}
+.hero{text-align:center;padding:12px 0 6px}
+.hero p{max-width:640px;margin:0 auto;color:var(--uva)}
+.pill{display:inline-block;background:var(--bruma);color:var(--ciruela);padding:6px 16px;border-radius:99px;font-size:.84rem;margin-top:16px}
 .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:24px}
-.btn{display:inline-block;padding:12px 19px;border-radius:999px;text-decoration:none;font-weight:700;border:1px solid var(--rose);background:var(--rose);color:white}
-.btn.secondary{background:white;color:var(--rose)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:22px 0}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:23px;box-shadow:var(--shadow)}
-.card h2{font-size:1.45rem;margin:0 0 12px}
-.card h3{font-size:1.12rem;margin:20px 0 8px}
-.card p,.card li{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;padding:13px 26px;border-radius:99px;text-decoration:none;font-weight:500;background:linear-gradient(135deg,var(--ciruela),var(--uva));color:#fff;border:0}
+.btn.ghost{background:rgba(255,255,255,.75);color:var(--ciruela);border:1px solid var(--lavanda)}
+.note{background:var(--bruma);border-radius:22px;padding:18px 22px;margin-top:22px;color:var(--ciruela)}
+.note.sage{background:var(--salvia)}
+.note.lilac{background:#EEE6F6}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:22px}
+.card{background:rgba(255,255,255,.9);border:1px solid #fff;border-radius:30px;padding:28px;box-shadow:var(--sombra-suave)}
+.card p,.card li{color:var(--uva)}
 ul,ol{padding-left:22px}
-li{margin:5px 0}
-.note{background:var(--rose-soft);border-radius:14px;padding:15px 17px;margin:14px 0;color:var(--ink)}
-.note.sage{background:var(--sage)}
-.note.lilac{background:var(--lilac)}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.step{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px}
-.step-number{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--rose-soft);color:var(--rose);font-weight:800}
-.step h3{margin:12px 0 8px}
-.step p{color:var(--muted);margin:0}
-.checklist label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;color:var(--muted)}
-.checklist input{accent-color:var(--rose);margin-top:5px}
-footer{text-align:center;padding:26px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
-@media(max-width:700px){.grid,.steps{grid-template-columns:1fr}main{padding-top:24px}.card{padding:19px}}
+li{margin:6px 0}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.step{background:rgba(255,255,255,.9);border-radius:26px;padding:24px;box-shadow:var(--sombra-suave)}
+.step-number{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--bruma);color:var(--ciruela);font-family:var(--serif);font-weight:700;font-size:1.1rem}
+.step h3{margin-top:12px}
+.checklist label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;color:var(--uva)}
+.checklist input{accent-color:var(--malva);margin-top:6px}
+.contact{text-align:center;margin-top:30px}
+footer{text-align:center;padding:30px 18px;background:var(--bruma);color:var(--ciruela);font-size:.92rem}
+footer a{text-decoration:none}
+footer a:hover{text-decoration:underline}
+@media(max-width:760px){.grid,.steps{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{
- body{background:white}.actions,header,.pill{display:none!important}
- main{max-width:none;padding:0}.card,.step{box-shadow:none;break-inside:avoid}
+  body{background:#fff}
+  .site-header,.actions,.crumbs,.pill{display:none!important}
+  main{padding:0}
+  .card,.step{box-shadow:none;break-inside:avoid}
 }
 </style>
 </head>
 <body>
-<header>
-  <nav class="nav">
-    <a class="brand" href="index.html">Puntaditas de Amor</a>
-    <a class="back" href="index.html#recursos">← Volver a recursos</a>
-  </nav>
+
+<header class="site-header">
+  <div class="container nav-wrap">
+    <a class="brand" href="index.html" aria-label="Puntaditas de Amor, inicio">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2.4 1.4"/></svg>
+      <span class="brand-name">Puntaditas de Amor</span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navLinks">Menú</button>
+    <nav class="nav-links" id="navLinks" aria-label="Navegación principal">
+      <a href="index.html#nosotros">Conócenos</a>
+      <a href="index.html#campana">Campaña</a>
+      <a href="index.html#impacto">Entregas</a>
+      <a href="index.html#recursos">Patrones</a>
+      <a href="index.html#contacto">Contacto</a>
+      <a class="nav-cta" href="index.html#colabora">Colaborar</a>
+    </nav>
+  </div>
 </header>
 
 <main>
+<div class="container">
+
+  <p class="crumbs"><a href="index.html">Inicio</a> / <a href="index.html#recursos">Recursos</a> / Corazoncito</p>
+
   <section class="hero">
-    <div class="eyebrow">Biblioteca de recursos · Crochet</div>
-    <h1>Cómo tejer los corazoncitos</h1>
+    <span class="eyebrow">Biblioteca de recursos · Crochet</span>
+    <h1>Cómo tejer el corazoncito</h1>
     <p>Guía paso a paso para elaborar los pequeños corazones tejidos que forman parte de nuestros recuerdos simbólicos.</p>
     <span class="pill">Para personas que conocen los puntos básicos de crochet</span>
     <div class="actions">
       <a class="btn" href="triptico_corazones_puntaditas.pdf" download>Descargar tríptico PDF</a>
-      
+      <a class="btn ghost" href="index.html#colabora">Volver a colaborar</a>
     </div>
   </section>
 
   <div class="note">
-    <strong>Antes de empezar.</strong> Puntaditas de Amor es una iniciativa solidaria independiente. Tejemos corazones y cuadraditos a crochet para las cajitas de recuerdos que el equipo del Hospital Regional de Concepción ofrece voluntariamente a familias que viven una pérdida gestacional o perinatal. Son recuerdos simbólicos: algunas familias pueden sentirlos significativos. Cada pieza se teje con cuidado y respeto.
+    <strong>Antes de empezar.</strong> Puntaditas de Amor es una iniciativa solidaria independiente. Tejemos corazoncitos y cuadraditos a crochet para las cajitas de recuerdos que el equipo del Hospital Regional de Concepción ofrece voluntariamente a familias que viven una pérdida gestacional o perinatal. Son recuerdos simbólicos: algunas familias pueden sentirlos significativos. Cada pieza se teje con cuidado y respeto.
   </div>
 
   <section class="grid">
@@ -88,7 +129,7 @@ footer{text-align:center;padding:26px 18px;border-top:1px solid var(--line);colo
       </ul>
       <div class="note lilac"><strong>Importante:</strong> no necesitas pieza de llavero, argolla ni alicate. El video de referencia utiliza esos elementos para hacer un llavero; en este proyecto se utiliza solamente el corazoncito.</div>
       <h3>Medida orientativa</h3>
-      <p>Los corazones pequeños han medido aproximadamente 6 × 8 cm. El tamaño final depende del grosor del hilo y de la tensión del tejido.</p>
+      <p>Los corazoncitos pequeños han medido aproximadamente 6 × 8 cm. El tamaño final depende del grosor del hilo y de la tensión del tejido.</p>
     </article>
 
     <article class="card">
@@ -105,9 +146,9 @@ footer{text-align:center;padding:26px 18px;border-top:1px solid var(--line);colo
     </article>
   </section>
 
-  <section>
+  <section class="card" style="margin-top:22px">
     <h2>El patrón: tres vueltas</h2>
-    <p>El corazón se trabaja inicialmente en una sola pieza, dentro del anillo mágico.</p>
+    <p>El corazoncito se trabaja inicialmente en una sola pieza, dentro del anillo mágico.</p>
     <div class="steps">
       <article class="step">
         <span class="step-number">1</span>
@@ -117,7 +158,7 @@ footer{text-align:center;padding:26px 18px;border-top:1px solid var(--line);colo
           <li>Haz 3 cad.</li>
           <li>Teje 3 pad dentro del anillo.</li>
           <li>Teje 4 pa.</li>
-          <li>Teje 1 pad: esta será la punta del corazón.</li>
+          <li>Teje 1 pad: esta será la punta del corazoncito.</li>
           <li>Del otro lado, como espejo: 4 pa y 3 pad.</li>
           <li>Haz 3 cad. Tira de la hebra corta para cerrar el anillo y haz 1 pd en el centro del am.</li>
         </ol>
@@ -132,7 +173,7 @@ footer{text-align:center;padding:26px 18px;border-top:1px solid var(--line);colo
           <li>En la punta: 1 pa, 1 pad y 1 pa en el mismo espacio.</li>
           <li>Del otro lado, al revés: 2 pa en el primer punto y 1 pa en cada uno de los 3 siguientes.</li>
           <li>3 pa en cada uno de los 3 pad.</li>
-          <li>2 pb en el espacio de las cad del inicio y 1 pd en el centro del corazón.</li>
+          <li>2 pb en el espacio de las cad del inicio y 1 pd en el centro del corazoncito.</li>
         </ol>
       </article>
       <article class="step">
@@ -155,18 +196,18 @@ footer{text-align:center;padding:26px 18px;border-top:1px solid var(--line);colo
   <section class="card" style="margin-top:22px">
     <h2>Unir, rellenar y terminar</h2>
     <ol>
-      <li>Teje <strong>dos corazones iguales</strong>.</li>
+      <li>Teje <strong>dos corazoncitos iguales</strong>.</li>
       <li>Enfréntalos por el revés, de modo que el lado más bonito quede hacia afuera.</li>
-      <li>Con hebra nueva, haz un nudo corredizo y une ambas piezas con pb, tomando a la vez la cadenita del borde de cada corazón.</li>
+      <li>Con hebra nueva, haz un nudo corredizo y une ambas piezas con pb, tomando a la vez la cadenita del borde de cada corazoncito.</li>
       <li>Deja una abertura y pon un poquito de relleno, empujándolo con los dedos y dándole forma.</li>
-      <li>Sigue con pb hasta cerrar todo el corazón.</li>
+      <li>Sigue con pb hasta cerrar todo el corazoncito.</li>
       <li>Termina con 1 pd, estira la hebra, corta y remata.</li>
     </ol>
     <div class="note"><strong>Consejos de terminación</strong>
       <ul>
         <li>Antes de empezar los pb de unión, elige el lado que más te guste para que quede hacia afuera.</li>
         <li>No rellenes de más: si queda muy grueso, se abre el punto y se ve el relleno blanco.</li>
-        <li>Tira un poco de la hebra corta al terminar cada vuelta para que quede bien unida .</li>
+        <li>Tira un poco de la hebra corta al terminar cada vuelta para que quede bien unida.</li>
       </ul>
     </div>
   </section>
@@ -175,7 +216,7 @@ footer{text-align:center;padding:26px 18px;border-top:1px solid var(--line);colo
     <article class="card checklist">
       <h2>Revisión antes de entregar</h2>
       <p>Utiliza esta lista como recordatorio antes de coordinar la entrega.</p>
-      <label><input type="checkbox"> Tejí dos corazones iguales.</label>
+      <label><input type="checkbox"> Tejí dos corazoncitos iguales.</label>
       <label><input type="checkbox"> Las dos piezas están unidas y bien cerradas.</label>
       <label><input type="checkbox"> El relleno es discreto y no sobresale.</label>
       <label><input type="checkbox"> Las hebras están rematadas.</label>
@@ -187,14 +228,29 @@ footer{text-align:center;padding:26px 18px;border-top:1px solid var(--line);colo
       <div class="actions" style="justify-content:flex-start">
         <a class="btn" href="https://www.instagram.com/puntaditas.de.amor.ccp/" target="_blank" rel="noopener">Contactar por Instagram</a>
       </div>
-      <p style="font-size:.85rem">Este recurso acompaña el tríptico original. El tutorial audiovisual mencionado en el folleto es de un tercero; Puntaditas de Amor no tiene relación con su autor y está trabajando en un tutorial propio.</p>
+      <p style="font-size:.86rem;margin-top:18px">Este recurso acompaña el tríptico original. El tutorial audiovisual mencionado en el folleto es de un tercero; Puntaditas de Amor no tiene relación con su autor y está trabajando en un tutorial propio.</p>
     </article>
   </section>
+
+  <div class="contact"><a class="btn ghost" href="index.html#recursos">← Volver a recursos</a></div>
+
+</div>
 </main>
 
 <footer>
   <strong>Puntaditas de Amor</strong><br>
-  Tejiendo redes de acompañamiento.
+  Tejiendo redes de acompañamiento ·
+  <a href="index.html#contacto">Contacto</a> ·
+  <a href="https://www.instagram.com/puntaditas.de.amor.ccp/" target="_blank" rel="noopener">Instagram</a>
 </footer>
+
+<script>
+const menuToggle=document.getElementById("menuToggle");
+const navLinks=document.getElementById("navLinks");
+function setMenu(open){navLinks.classList.toggle("open",open);menuToggle.setAttribute("aria-expanded",String(open))}
+menuToggle.addEventListener("click",()=>setMenu(!navLinks.classList.contains("open")));
+navLinks.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>setMenu(false)));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&navLinks.classList.contains("open")){setMenu(false);menuToggle.focus()}});
+</script>
 </body>
 </html>
