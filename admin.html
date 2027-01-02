@@ -132,7 +132,7 @@ function csvDownload(filename,heads,rows){const esc=v=>'"'+String(v??'').replace
 function canFinance(){return currentRole==='admin'}
 // Qué ve y qué modifica cada área. La base de datos aplica las mismas reglas (RLS).
 const AREAS={
- acopio:{view:['dashboard','inventory','donations','quality','deliveries','volunteers','tasks'],edit:['inventory','donations','quality','tasks']},
+ acopio:{view:['dashboard','inventory','donations','quality','deliveries','volunteers','tasks'],edit:['inventory','donations','quality','deliveries','tasks']},
  alianzas:{view:['dashboard','alliances','deliveries','tasks'],edit:['alliances','tasks']},
  comunicaciones:{view:['dashboard','social','deliveries','tasks'],edit:['social','tasks']},
  tejedora:{view:['dashboard','inventory','deliveries','tasks'],edit:['tasks']}
