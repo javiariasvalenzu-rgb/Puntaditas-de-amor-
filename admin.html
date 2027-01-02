@@ -58,16 +58,16 @@ h1,h2,h3,p{margin-top:0}h1{font-size:25px;letter-spacing:-.04em;margin:5px 0}h2{
   <div class="nav-label">Principal</div><nav class="nav">
    <button class="active" data-page="dashboard"><span class="ico">▦</span>Resumen</button>
    <button data-page="campaign"><span class="ico">♡</span>Campañas</button>
-   <button data-page="inventory"><span class="ico">▤</span>Registro de tejidos</button>
+   <button data-page="inventory"><span class="ico">▤</span>Acopio e inventario</button>
    <button data-page="donations"><span class="ico">＋</span>Aportes monetarios</button>
    <button data-page="expenses"><span class="ico">↗</span>Gastos</button>
    <button data-page="quality"><span class="ico">✓</span>Control de calidad</button>
    <button data-page="deliveries"><span class="ico">⌂</span>Entregas</button>
   </nav>
   <div class="nav-label">Comunidad y difusión</div><nav class="nav">
-   <button data-page="volunteers"><span class="ico">♧</span>Equipo y postulaciones</button>
-   <button data-page="alliances"><span class="ico">⌕</span>Alianzas y lana</button>
-   <button data-page="social"><span class="ico">◎</span>Redes sociales</button>
+   <button data-page="volunteers"><span class="ico">♧</span>Equipo y voluntariado</button>
+   <button data-page="alliances"><span class="ico">⌕</span>Alianzas y redes comunitarias</button>
+   <button data-page="social"><span class="ico">◎</span>Comunicaciones y difusión</button>
    <button data-page="tasks"><span class="ico">☷</span>Calendario</button>
    <button data-page="inquiries"><span class="ico">✉</span>Consultas</button>
   </nav>
@@ -75,7 +75,7 @@ h1,h2,h3,p{margin-top:0}h1{font-size:25px;letter-spacing:-.04em;margin:5px 0}h2{
  </aside>
  <main class="main">
   <header class="topbar"><div><div class="eyebrow" id="todayLabel">GESTIÓN DEL PROYECTO</div><h1 id="pageTitle">Resumen general</h1><p>Organización, seguimiento y registro de Puntaditas de Amor.</p></div><div class="top-actions"><select id="campaignSelector" aria-label="Campaña seleccionada" class="btn ghost" style="max-width:220px"></select><a href="index.html" class="btn ghost" style="text-decoration:none">Ver web pública ↗</a></div></header>
-  <div class="notice">Registra únicamente datos mínimos de contacto. No almacenes información de las familias receptoras ni antecedentes clínicos. Los aportes monetarios y datos del equipo requieren permisos restringidos mediante RLS.</div>
+  
   <section class="page active" id="page-dashboard"><p class="area-owner">Dirección ejecutiva: Javiera Arias. Planificación, finanzas, alianzas estratégicas y transparencia.</p>
    <div class="page-head"><div><h2>Estado del proyecto</h2><p>Indicadores de la campaña y actividad reciente.</p></div><span class="pill green" id="activeCampaignBadge">Campaña activa</span></div>
    <div class="stats">
@@ -93,7 +93,7 @@ h1,h2,h3,p{margin-top:0}h1{font-size:25px;letter-spacing:-.04em;margin:5px 0}h2{
    <div class="card"><div class="card-head"><h2>Historial de campañas</h2></div><div id="campaignList" class="tablewrap"></div></div><div class="card"><div class="card-head"><h2>Registro histórico</h2><span class="pill">Solo lectura</span></div><p><strong>Primera campaña de Puntaditas de Amor</strong></p><p class="muted">Campaña cerrada · 198 piezas tejidas registradas. Este dato se conserva como antecedente histórico y no se carga ni modifica en Supabase.</p></div>
   </section>
   <section class="page" id="page-inventory"><p class="area-owner">A cargo de Andrea Gallardo: recepción, cantidades, colores, estado y trazabilidad de las piezas.</p>
-   <div class="page-head"><div><h2>Registro de tejidos</h2><p>Registra únicamente tejidos terminados. La lana y otros insumos se registran en Aportes como materiales.</p></div></div>
+   <div class="page-head"><div><h2>Acopio e inventario</h2><p>Registra únicamente tejidos terminados. La lana y otros insumos se registran en Aportes como materiales.</p></div></div>
    <div class="card"><div class="fields"><div class="field"><label>Tipo de pieza</label><select id="pieceType"><option value="heart">Corazón</option><option value="tutito">Cuadradito / tutito</option></select></div><div class="field"><label>Color</label><select id="pieceColor"></select></div><div class="field"><label>Cantidad</label><input id="pieceQty" type="number" min="1" value="1"></div><div class="field"><label>Fecha de recepción</label><input id="pieceDate" type="date"></div><div class="field"><label>Nombre o alias (opcional)</label><input id="pieceDonor" maxlength="100" placeholder="Solo si es necesario"></div><div class="field"><label>Tamaño (opcional)</label><input id="pieceSize" maxlength="60" placeholder="Ej. 10 × 10 cm"></div><div class="field span2"><label>Observación</label><input id="pieceNotes" maxlength="200"></div></div><div class="actions"><button class="btn" id="addInventory">Registrar entrada</button><button class="btn ghost" id="exportInventory">Exportar CSV</button></div></div>
    <div class="card"><div class="card-head"><h2>Movimientos registrados</h2></div><div class="table-tools"><input id="inventorySearch" placeholder="Buscar por tipo, color o nota…"></div><div id="inventoryList" class="tablewrap"></div></div>
   </section>
@@ -188,7 +188,7 @@ function updateDashboard(){
 $('login').onclick=async()=>{say('Ingresando…','loginStatus');const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){say('No se pudo iniciar sesión. Verifica tus credenciales.','loginStatus');return}await requireAdmin()};
 $('logout').onclick=async()=>{await db.auth.signOut();location.reload()};
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>goPage(b.dataset.page));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goPage(b.dataset.go));
-function goPage(name){if(['donations','expenses'].includes(name)&&!canFinance())return;if(name==='volunteers'&&!canTeam())return;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));const labels={dashboard:'Resumen general',campaign:'Campañas',inventory:'Registro de tejidos',donations:'Aportes',expenses:'Gastos',quality:'Control de calidad',deliveries:'Entregas',volunteers:'Equipo y postulaciones',alliances:'Alianzas y lana',social:'Redes sociales',design:'Diseño y archivos',tasks:'Tareas y calendario',inquiries:'Consultas',gallery:'Galería pública'};$('pageTitle').textContent=labels[name]||'Gestión'}
+function goPage(name){if(['donations','expenses'].includes(name)&&!canFinance())return;if(name==='volunteers'&&!canTeam())return;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));const labels={dashboard:'Resumen general',campaign:'Campañas',inventory:'Acopio e inventario',donations:'Aportes',expenses:'Gastos',quality:'Control de calidad',deliveries:'Entregas',volunteers:'Equipo y voluntariado',alliances:'Alianzas y redes comunitarias',social:'Comunicaciones y difusión',design:'Diseño y archivos',tasks:'Tareas y calendario',inquiries:'Consultas',gallery:'Galería pública'};$('pageTitle').textContent=labels[name]||'Gestión'}
 $('pieceColor').innerHTML=Object.entries(colors).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 $('addInventory').onclick=async()=>{if(!campId){say('Primero crea o selecciona una campaña.');return}const c=selectedCampaign();if(!c||c.status!=='active'){say('Solo puedes registrar tejidos en una campaña activa.');return}const qty=Number($('pieceQty').value);if(!Number.isInteger(qty)||qty<1){say('La cantidad debe ser un número entero mayor que cero.');return}const row={campaign_id:campId,item_type:$('pieceType').value,color:$('pieceColor').value,quantity:qty,registered_at:$('pieceDate').value||today(),notes:[$('pieceDonor').value.trim(),$('pieceSize').value.trim(),$('pieceNotes').value.trim()].filter(Boolean).join(' · ')||null};if(!['heart','tutito'].includes(row.item_type)){say('Solo se pueden registrar corazones y tutitos en inventario.');return}const {error}=await db.from('inventory_items').insert(row);say(error?'No se pudo registrar: '+error.message:'Tejidos registrados.');if(!error){$('pieceQty').value=1;$('pieceDonor').value=$('pieceSize').value=$('pieceNotes').value='';await loadInventory();updateDashboard()}};
 async function loadInventory(){if(!campId){inventoryCache=[];renderInventory();return}const {data,error}=await db.from('inventory_items').select('*').eq('campaign_id',campId).order('registered_at',{ascending:false}).limit(500);if(error)throw error;inventoryCache=data||[];renderInventory()}
