@@ -87,3 +87,26 @@ create policy "acopio_ve_materiales" on public.donations for select to authentic
   using (donation_type = 'materials' and public.can_access('inventory', true));
 create policy "acopio_crea_materiales" on public.donations for insert to authenticated
   with check (donation_type = 'materials' and public.can_access('inventory', true));
+
+-- Difusión: en qué canales se compartió cada publicación.
+alter table public.social_posts add column if not exists shared_channels text;
+
+-- Materiales entregados a voluntarias y lo que devuelven.
+create table if not exists public.volunteer_materials (
+  id uuid primary key default gen_random_uuid(),
+  volunteer_name text not null,
+  material text not null,
+  quantity integer not null check (quantity > 0),
+  delivered_on date not null default current_date,
+  pieces_returned integer not null default 0 check (pieces_returned >= 0),
+  returned_on date,
+  created_at timestamptz not null default now()
+);
+alter table public.volunteer_materials enable row level security;
+revoke all on public.volunteer_materials from anon, authenticated;
+grant select, insert, update, delete on public.volunteer_materials to authenticated;
+-- 'quality' solo lo tienen acopio y dirección.
+create policy "ver_por_area" on public.volunteer_materials for select to authenticated using (public.can_access('quality', false));
+create policy "crear_por_area" on public.volunteer_materials for insert to authenticated with check (public.can_access('quality', true));
+create policy "editar_por_area" on public.volunteer_materials for update to authenticated using (public.can_access('quality', true)) with check (public.can_access('quality', true));
+create policy "borrar_solo_direccion" on public.volunteer_materials for delete to authenticated using (public.is_admin());

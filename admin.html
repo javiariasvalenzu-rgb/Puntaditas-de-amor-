@@ -96,7 +96,7 @@ h1,h2,h3,p{margin-top:0}h1{font-size:25px;letter-spacing:-.04em;margin:5px 0}h2{
    <div class="page-head"><div><h2>Registro de tejidos</h2><p>Registra únicamente tejidos terminados. La lana y otros insumos se registran en Aportes como materiales.</p></div></div>
    <div class="card"><div class="fields"><div class="field"><label>Tipo de pieza</label><select id="pieceType"><option value="heart">Corazón</option><option value="tutito">Cuadradito / tutito</option></select></div><div class="field"><label>Color</label><select id="pieceColor"></select></div><div class="field"><label>Cantidad</label><input id="pieceQty" type="number" min="1" value="1"></div><div class="field"><label>Fecha de recepción</label><input id="pieceDate" type="date"></div><div class="field"><label>Nombre o alias (opcional)</label><input id="pieceDonor" maxlength="100" placeholder="Solo si es necesario"></div><div class="field"><label>Tamaño (opcional)</label><input id="pieceSize" maxlength="60" placeholder="Ej. 10 × 10 cm"></div><div class="field span2"><label>Observación</label><input id="pieceNotes" maxlength="200"></div></div><div class="actions"><button class="btn" id="addInventory">Registrar entrada</button><button class="btn ghost" id="exportInventory">Exportar CSV</button></div></div>
    <div class="card"><div class="card-head"><h2>Movimientos registrados</h2></div><div class="table-tools"><input id="inventorySearch" placeholder="Buscar por tipo, color o nota…"></div><div id="inventoryList" class="tablewrap"></div></div>
-  </section>
+  <div class="card"><div class="card-head"><h2>Materiales entregados a voluntarias</h2></div><div class="fields"><div class="field"><label for="matName">Voluntaria (nombre o alias)</label><input id="matName" maxlength="100"></div><div class="field"><label for="matItem">Material</label><input id="matItem" maxlength="160" placeholder="Ej. lana lila"></div><div class="field"><label for="matQty">Cantidad</label><input id="matQty" type="number" min="1"></div><div class="field"><label for="matDate">Fecha de entrega</label><input id="matDate" type="date"></div></div><div class="actions"><button class="btn" id="saveMaterial" type="button">Anotar material</button></div><div id="materialList" class="tablewrap" style="margin-top:15px"></div></div></section>
   <section class="page" id="page-donations">
    <div class="page-head"><div><h2>Aportes</h2><p>Registro financiero de acceso restringido.</p></div><span class="pill amber">Solo coordinación</span></div>
    <div class="card"><div class="fields"><div class="field"><label>Tipo</label><select id="donType"><option value="money">Monetaria</option><option value="materials">Materiales</option></select></div><div class="field"><label>Monto (CLP)</label><input id="donAmount" type="number" min="0"></div><div class="field"><label>Fecha</label><input id="donDate" type="date"></div><div class="field"><label>Medio de pago</label><select id="donMethod"><option value="">No especificado</option><option>Transferencia</option><option>Efectivo</option><option>Otro</option></select></div><div class="field span2"><label>Descripción del aporte</label><input id="donDesc" maxlength="180" placeholder="Ej. 5 ovillos de lana color blanco"></div><div class="field"><label>Aportante (opcional)</label><input id="donSource" maxlength="100"></div><div class="field"><label>Comprobante (URL opcional)</label><input id="donReceipt" maxlength="500"></div></div><div class="actions"><button class="btn" id="addDonation">Guardar aporte</button><button class="btn ghost" id="exportDonations">Exportar CSV</button></div><div id="donationList" class="tablewrap" style="margin-top:15px"></div></div>
@@ -222,10 +222,18 @@ $('exportDonations').onclick=()=>csvDownload('puntaditas-aportes.csv',['Fecha','
 $('addExpense').onclick=async()=>{if(!canFinance())return;if(!campId){say('Selecciona una campaña antes de registrar el gasto.');return}const c=selectedCampaign(),amount=Number($('expAmount').value),description=$('expDesc').value.trim();if(!c||c.status!=='active'){say('Los gastos solo se pueden registrar en una campaña activa.');return}if(!description||!Number.isFinite(amount)||amount<=0){say('Completa una descripción y un monto mayor que cero.');return}const {error}=await db.from('expenses').insert({campaign_id:campId,amount,description,expense_date:$('expDate').value||today()});say(error?'No se pudo guardar el gasto. '+help(error):'Gasto registrado.');if(!error){$('expAmount').value=$('expDesc').value='';await loadExpenses();updateDashboard()}};
 async function loadExpenses(){if(!campId){expenseCache=[];$('expenseList').innerHTML=table(['Fecha','Descripción','Monto'],[]);return}const {data,error}=await db.from('expenses').select('*').eq('campaign_id',campId).order('expense_date',{ascending:false}).limit(500);if(error)throw error;expenseCache=data||[];$('expenseList').innerHTML=table(['Fecha','Descripción','Monto'],expenseCache.map(x=>[fmtDate(x.expense_date),x.description,money(x.amount)]))}
 $('exportExpenses').onclick=()=>csvDownload('puntaditas-gastos.csv',['Fecha','Descripción','Monto'],expenseCache.map(x=>[x.expense_date,x.description,x.amount]));
-async function loadVolunteers(){const {data,error}=await db.from('volunteer_applications').select('*').order('created_at',{ascending:false}).limit(200);if(error)throw error;newApplicationsCount=(data||[]).filter(x=>(x.status||'pending')==='pending').length;const st={pending:'Pendiente',contacted:'Contactada',accepted:'Aceptada',rejected:'Rechazada'};$('volunteerList').innerHTML=table(['Fecha','Nombre','Contacto','Interés','Mensaje','Estado'],(data||[]).map(x=>[fmtDate((x.created_at||'').slice(0,10)),x.full_name,x.email||x.phone||'—',x.participation_type||'—',x.message||'—',st[x.status]||x.status||'Pendiente']))}
+async function loadVolunteers(){const {data,error}=await db.from('volunteer_applications').select('*').order('created_at',{ascending:false}).limit(200);if(error)throw error;newApplicationsCount=(data||[]).filter(x=>(x.status||'pending')==='pending').length;const edit=currentRole==='admin'||currentArea==='acopio';$('volunteerList').innerHTML=grid(['Fecha','Nombre','Contacto','Interés','Mensaje','Estado'],(data||[]).map(x=>[cell(fmtDate((x.created_at||'').slice(0,10))),cell(x.full_name),cell(x.email||x.phone||'—'),cell(x.participation_type||'—'),cell(x.message||'—'),edit?'<td><select data-volunteer="'+safe(x.id)+'" aria-label="Estado de '+safe(x.full_name)+'">'+options(volunteerStates,x.status||'pending')+'</select></td>':cell(Object.fromEntries(volunteerStates)[x.status||'pending'])]))}
+
+const grid=(heads,rows)=>rows.length?'<table><thead><tr>'+heads.map(x=>'<th>'+safe(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.join('')+'</tr>').join('')+'</tbody></table>':'<div class="empty">Todavía no hay registros.</div>';
+const cell=v=>'<td>'+safe(v)+'</td>';
+const options=(list,current)=>list.map(([v,t])=>'<option value="'+safe(v)+'"'+(v===current?' selected':'')+'>'+safe(t)+'</option>').join('');
+const volunteerStates=[['pending','Pendiente'],['contacted','Contactada'],['accepted','Incorporada'],['rejected','No participa']];
+const allianceStates=['Por contactar','Contactado','Respondió','Confirmado'].map(x=>[x,x]);
+const channels=['Instagram','WhatsApp','LinkedIn'];
+async function updateRow(tableName,id,values){const {data,error}=await db.from(tableName).update(values).eq('id',id).select('id');if(error||!data?.length){say('No se pudo guardar el cambio. '+help(error||'permission'));return false}say('Cambio guardado.');return true}
 
 /* ---------- Alianzas (public.alliances) ---------- */
-async function loadAlliances(){const {data,error}=await db.from('alliances').select('*').order('created_at',{ascending:false}).limit(200);if(error){listError('allianceList',error);return} $('allianceList').innerHTML=table(['Organización','Tipo','Contacto','Estado','Seguimiento','Notas'],(data||[]).map(x=>[x.name,x.kind,x.contact,x.status,fmtDate(x.next_follow_up),x.notes]))}
+async function loadAlliances(){const {data,error}=await db.from('alliances').select('*').order('created_at',{ascending:false}).limit(200);if(error){listError('allianceList',error);return}const edit=canEdit('alliances');$('allianceList').innerHTML=grid(['Organización','Tipo','Contacto','Estado','Seguimiento','Notas',''],(data||[]).map(x=>[cell(x.name),cell(x.kind),cell(x.contact),...(edit?['<td><select data-field="status">'+options(allianceStates,x.status)+'</select></td>','<td><input type="date" data-field="next_follow_up" value="'+safe(x.next_follow_up||'')+'"></td>','<td><input data-field="notes" maxlength="500" value="'+safe(x.notes||'')+'"></td>','<td><button type="button" class="btn secondary" data-alliance="'+safe(x.id)+'">Guardar</button></td>']:[cell(x.status),cell(fmtDate(x.next_follow_up)),cell(x.notes),'<td></td>'])]))}
 $('saveAlliance').onclick=async()=>{if(!canEdit('alliances'))return;const name=$('allianceName').value.trim();if(!name){say('Ingresa el nombre de la organización o contacto.');return}const owner=$('allianceOwner').value.trim();const notes=[owner?'Responsable: '+owner:'',$('allianceNotes').value.trim()].filter(Boolean).join(' · ')||null;const row={name,kind:$('allianceType').value,contact:$('allianceContact').value.trim()||null,status:$('allianceStatus').value,next_follow_up:$('allianceFollow').value||null,notes};const {error}=await db.from('alliances').insert(row);say(error?'No se pudo guardar la alianza. '+help(error):'Alianza guardada.');if(!error){['allianceName','allianceContact','allianceOwner','allianceNotes'].forEach(id=>$(id).value='');await loadAlliances()}};
 
 /* ---------- Tareas (public.tasks) ---------- */
@@ -335,8 +343,27 @@ $('saveTeam').onclick=async()=>{
 async function loadSocial(){
  const {data,error}=await db.from('social_posts').select('*').order('planned_date',{ascending:true,nullsFirst:false}).limit(200);
  if(error){listError('socialList',error);return}
- $('socialList').innerHTML=table(['Fecha prevista','Publicación','Estado','Responsable','Texto / enlace'],(data||[]).map(x=>[fmtDate(x.planned_date),x.title,x.status,x.owner||'—',(x.copy||'—').slice(0,80)]));
+ $('socialList').innerHTML=grid(['Fecha prevista','Publicación','Estado','Responsable','Texto / enlace','Difundida en'],(data||[]).map(x=>[cell(fmtDate(x.planned_date)),cell(x.title),cell(x.status),cell(x.owner||'—'),cell((x.copy||'—').slice(0,80)),'<td>'+channels.map(c=>'<label style="display:block;white-space:nowrap"><input type="checkbox" data-post="'+safe(x.id)+'" value="'+c+'"'+(String(x.shared_channels||'').split(', ').includes(c)?' checked':'')+(canEdit('social')?'':' disabled')+'> '+c+'</label>').join('')+'</td>']));
 }
+async function loadMaterials(){
+ if(!canEdit('inventory'))return;
+ const {data,error}=await db.from('volunteer_materials').select('*').order('delivered_on',{ascending:false}).limit(200);
+ if(error){listError('materialList',error);return}
+ $('materialList').innerHTML=grid(['Entrega','Voluntaria','Material','Cantidad','Piezas devueltas','Fecha devolución',''],(data||[]).map(x=>[cell(fmtDate(x.delivered_on)),cell(x.volunteer_name),cell(x.material),cell(x.quantity??'—'),'<td><input type="number" min="0" data-field="pieces_returned" value="'+safe(x.pieces_returned??0)+'"></td>','<td><input type="date" data-field="returned_on" value="'+safe(x.returned_on||'')+'"></td>','<td><button type="button" class="btn secondary" data-material="'+safe(x.id)+'">Guardar</button></td>']));
+}
+$('saveMaterial').onclick=async()=>{if(!canEdit('inventory'))return;const volunteer_name=$('matName').value.trim(),material=$('matItem').value.trim(),quantity=Number($('matQty').value);if(!volunteer_name||!material||!Number.isInteger(quantity)||quantity<1){say('Escribe la voluntaria, el material y una cantidad mayor que cero.');return}const {error}=await db.from('volunteer_materials').insert({volunteer_name,material,quantity,delivered_on:$('matDate').value||today()});if(error){say('No se pudo registrar la entrega de material. '+help(error));return}say('Material registrado.');['matName','matItem','matQty'].forEach(id=>$(id).value='');await loadMaterials()};
+document.addEventListener('change',async e=>{
+ const v=e.target.closest('[data-volunteer]');
+ if(v){if(await updateRow('volunteer_applications',v.dataset.volunteer,{status:v.value})){await loadVolunteers();updateDashboard()}else await loadVolunteers();return}
+ const p=e.target.closest('[data-post]');
+ if(p){const shared=[...document.querySelectorAll('[data-post="'+p.dataset.post+'"]:checked')].map(x=>x.value).join(', ');if(!await updateRow('social_posts',p.dataset.post,{shared_channels:shared||null}))await loadSocial()}
+});
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-alliance],[data-material]');if(!b)return;
+ const row=b.closest('tr'),values=Object.fromEntries([...row.querySelectorAll('[data-field]')].map(x=>[x.dataset.field,x.value===''?null:x.value]));
+ if(b.dataset.alliance)await updateRow('alliances',b.dataset.alliance,values);
+ else{values.pieces_returned=Number(values.pieces_returned||0);await updateRow('volunteer_materials',b.dataset.material,values)}
+});
 $('saveSocial').onclick=async()=>{
  if(!canTeam())return;
  const title=$('socialTitle').value.trim();
@@ -357,10 +384,10 @@ async function loadInquiries(){
 }
 
 async function loadKnownModules(){
- await Promise.all([loadAlliances(),loadZohoCalendar(),loadQuality(),loadDeliveries(),loadTeam(),loadSocial(),loadInquiries()]);
+ await Promise.all([loadAlliances(),loadZohoCalendar(),loadQuality(),loadDeliveries(),loadTeam(),loadSocial(),loadMaterials(),loadInquiries()]);
 }
 $('todayLabel').textContent=new Date().toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();
-['pieceDate','donDate','expDate','teamSince','allianceFollow','socialDate','evDate','deliveryDate'].forEach(id=>{if($(id))$(id).value=today()});
+['pieceDate','donDate','expDate','teamSince','allianceFollow','socialDate','evDate','matDate','deliveryDate'].forEach(id=>{if($(id))$(id).value=today()});
 $('donType').dispatchEvent(new Event('change'));
 if(!cfg.url||!cfg.anonKey||!window.supabase){say('Falta completar supabase-config.js.','loginStatus');$('login').disabled=true}else{db=window.supabase.createClient(cfg.url,cfg.anonKey);requireAdmin()}
 </script>
