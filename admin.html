@@ -59,8 +59,6 @@ h1,h2,h3,p{margin-top:0}h1{font-size:25px;letter-spacing:-.04em;margin:5px 0}h2{
    <button class="active" data-page="dashboard"><span class="ico">▦</span>Resumen</button>
    <button data-page="campaign"><span class="ico">♡</span>Campañas</button>
    <button data-page="inventory"><span class="ico">▤</span>Registro de tejidos</button>
-   <button data-page="donations"><span class="ico">＋</span>Aportes monetarios</button>
-   <button data-page="expenses"><span class="ico">↗</span>Gastos</button>
    <button data-page="quality"><span class="ico">✓</span>Control de calidad</button>
    <button data-page="deliveries"><span class="ico">⌂</span>Entregas</button>
   </nav>
@@ -71,12 +69,14 @@ h1,h2,h3,p{margin-top:0}h1{font-size:25px;letter-spacing:-.04em;margin:5px 0}h2{
    <button data-page="tasks"><span class="ico">☷</span>Calendario</button>
    <button data-page="inquiries"><span class="ico">✉</span>Consultas</button>
   </nav>
+  <div class="nav-label" id="financeLabel">Finanzas · solo dirección</div><nav class="nav" id="financeNav"><button data-page="donations"><span class="ico">＋</span>Aportes monetarios</button><button data-page="expenses"><span class="ico">↗</span>Gastos</button></nav>
   <div class="side-bottom"><div class="user-mini muted" id="userEmail"></div><button class="btn ghost" id="logout" style="width:100%">Cerrar sesión</button></div>
  </aside>
  <main class="main">
   <header class="topbar"><div><div class="eyebrow" id="todayLabel">GESTIÓN DEL PROYECTO</div><h1 id="pageTitle">Resumen general</h1><p>Organización, seguimiento y registro de Puntaditas de Amor.</p></div><div class="top-actions"><select id="campaignSelector" aria-label="Campaña seleccionada" class="btn ghost" style="max-width:220px"></select><a href="index.html" class="btn ghost" style="text-decoration:none">Ver web pública ↗</a></div></header>
-  <div class="notice">Registra únicamente datos mínimos de contacto. No almacenes información de las familias receptoras ni antecedentes clínicos. Los aportes monetarios y datos del equipo requieren permisos restringidos mediante RLS.</div>
+  <div class="notice">Registra únicamente datos mínimos de contacto. No almacenes información de las familias receptoras ni antecedentes clínicos.</div>
   <section class="page active" id="page-dashboard">
+   <div class="card"><div class="card-head"><h2>Hoy</h2></div><div id="todayEvents">Cargando…</div><div class="actions" id="todayActions" style="margin-top:12px"><button class="btn" data-go="tasks">Ver calendario</button></div></div>
    <div class="page-head"><div><h2>Estado del proyecto</h2><p>Indicadores de la campaña y actividad reciente.</p></div><span class="pill green" id="activeCampaignBadge">Campaña activa</span></div>
    <div class="stats">
     <article class="stat"><div class="label">Piezas registradas</div><div class="value" id="statPieces">—</div><div class="sub" id="statGoal">Meta: 200 piezas</div></article>
@@ -125,30 +125,49 @@ const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'
 const money=n=>n==null?'—':'$'+Number(n).toLocaleString('es-CL');
 const fmtDate=d=>d?new Date(d+'T00:00:00').toLocaleDateString('es-CL'):'—';
 const table=(heads,rows)=>rows.length?'<table><thead><tr>'+heads.map(x=>'<th>'+safe(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+safe(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<div class="empty">Todavía no hay registros.</div>';
-const listError=(id,e)=>{$(id).innerHTML='<div class="empty">No fue posible cargar los datos: '+safe(e.message||e)+'</div>'};
+function help(e){const t=String(e?.message||e||'').toLowerCase();if(/row-level|permission|permiso|42501/.test(t))return 'Tu cuenta no tiene permiso para esto. Pide ayuda a coordinación.';if(/jwt|sesión|session|401/.test(t))return 'Tu sesión venció. Cierra sesión y vuelve a entrar.';if(/fetch|network|failed to send|timeout/.test(t))return 'Revisa tu conexión a internet e inténtalo de nuevo.';return 'Revisa los datos e inténtalo de nuevo. Si sigue igual, envía una captura a coordinación.'}
+const listError=(id,e)=>{console.error(e);$(id).innerHTML='<div class="empty">No pudimos mostrar esta información. '+safe(help(e))+'</div>'};
 function csvDownload(filename,heads,rows){const esc=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const content='\ufeff'+[heads,...rows].map(r=>r.map(esc).join(';')).join('\r\n');const a=document.createElement('a');const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8;'}));a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function canFinance(){return ['admin','editor'].includes(currentRole)}
+function canFinance(){return currentRole==='admin'}
+// Qué ve y qué modifica cada área. La base de datos aplica las mismas reglas (RLS).
+const AREAS={
+ acopio:{view:['dashboard','inventory','donations','quality','deliveries','volunteers','tasks'],edit:['inventory','donations','quality','deliveries','tasks']},
+ alianzas:{view:['dashboard','alliances','deliveries','tasks'],edit:['alliances','tasks']},
+ comunicaciones:{view:['dashboard','social','tasks'],edit:['social','tasks']},
+ tejedora:{view:['dashboard','inventory','tasks'],edit:['tasks']}
+};
+let currentArea=null;
+const perms=()=>AREAS[currentArea]||{view:['dashboard','tasks'],edit:['tasks']};
+const canView=p=>currentRole==='admin'||perms().view.includes(p);
+const canEdit=p=>currentRole==='admin'||perms().edit.includes(p);
 function canTeam(){return ['admin','editor'].includes(currentRole)}
 function selectedCampaign(){return campaignCache.find(c=>c.id===campId)||null}
 function setStatusMessage(msg){say(msg)}
 async function requireAdmin(){
  const {data:{session:s}}=await db.auth.getSession();session=s;
  if(!s){$('loginView').classList.remove('hidden');$('appView').classList.add('hidden');return}
- const {data,error}=await db.from('profiles').select('role').eq('id',s.user.id).maybeSingle();
+ const {data,error}=await db.from('profiles').select('role,area').eq('id',s.user.id).maybeSingle();
  if(error||!data||!['admin','editor'].includes(data.role)){await db.auth.signOut();say('Esta cuenta no tiene un rol habilitado. Solicita acceso a coordinación.','loginStatus');return}
- currentRole=data.role;$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('userEmail').textContent=s.user.email||'Sesión activa';
+ currentRole=data.role;currentArea=data.area;$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('userEmail').textContent=s.user.email||'Sesión activa';
  applyRoleVisibility();await loadAll();
 }
 function applyRoleVisibility(){
- const finance=canFinance(),team=canTeam();
- document.querySelectorAll('[data-page="donations"],[data-page="expenses"]').forEach(b=>b.classList.toggle('hidden',!finance));
- document.querySelectorAll('[data-page="volunteers"]').forEach(b=>b.classList.toggle('hidden',!team));
- if(!finance){$('page-donations').classList.add('hidden');$('page-expenses').classList.add('hidden')}
- if(!team){$('page-volunteers').classList.add('hidden')}
+ const direction=currentRole==='admin';
+ ['financeLabel','financeNav'].forEach(id=>$(id).classList.toggle('hidden',!direction));
+ if(!direction){
+  const material=document.querySelector('[data-page="donations"]');material.innerHTML='<span class="ico">＋</span>Materiales recibidos';document.querySelector('[data-page="inventory"]').after(material);
+  document.querySelectorAll('#page-dashboard .stats,#page-dashboard .grid').forEach(x=>x.classList.add('hidden'));
+  $('todayActions').insertAdjacentHTML('beforeend',[['inventory','Anotar tejidos'],['deliveries','Anotar entrega'],['alliances','Anotar contacto'],['social','Anotar difusión']].filter(([p])=>canEdit(p)).map(([p,t])=>'<button class="btn secondary" data-go="'+p+'">'+t+'</button>').join(''));
+  document.querySelectorAll('#todayActions [data-go]').forEach(b=>b.onclick=()=>goPage(b.dataset.go));
+ }
+ document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('hidden',!canView(x.dataset.page)));
+ document.querySelectorAll('[data-go]').forEach(x=>x.classList.toggle('hidden',!canView(x.dataset.go)));
+ document.querySelectorAll('.page').forEach(page=>{const name=page.id.slice(5);if(name==='tasks'||canEdit(name))return;page.querySelectorAll('.card').forEach(card=>{if(card.querySelector('.fields'))card.classList.add('hidden')})});
+ if(currentArea==='acopio'){$('donType').value='materials';$('donType').disabled=true;$('donType').dispatchEvent(new Event('change'))}
 }
 async function loadAll(){
- try{await loadCampaign();await Promise.all([loadInventory(),canTeam()?loadVolunteers():Promise.resolve(),canFinance()?loadDonations():Promise.resolve(),canFinance()?loadExpenses():Promise.resolve(),loadKnownModules()]);updateDashboard()}
- catch(e){say('No se pudieron cargar algunos datos: '+(e.message||e))}
+ try{await loadCampaign();await Promise.all([loadInventory(),canView('volunteers')?loadVolunteers():Promise.resolve(),canView('donations')?loadDonations():Promise.resolve(),canFinance()?loadExpenses():Promise.resolve(),loadKnownModules()]);updateDashboard()}
+ catch(e){say('No se pudieron cargar algunos datos. '+help(e))}
 }
 async function loadCampaign(){
  const {data,error}=await db.from('campaigns').select('*').order('created_at',{ascending:false});if(error)throw error;
@@ -164,7 +183,7 @@ function renderCampaigns(){
  document.querySelectorAll('[data-select-campaign]').forEach(b=>b.onclick=()=>selectCampaign(b.dataset.selectCampaign));
 }
 async function selectCampaign(id){campId=id;populateCampaignSelector();loadCampaignForm();await refreshCampaignData();goPage('dashboard')}
-async function refreshCampaignData(){try{await Promise.all([loadInventory(),canFinance()?loadDonations():Promise.resolve(),canFinance()?loadExpenses():Promise.resolve(),loadQuality(),loadDeliveries()]);updateDashboard()}catch(e){say('Error al cambiar de campaña: '+e.message)}}
+async function refreshCampaignData(){try{await Promise.all([loadInventory(),canView('donations')?loadDonations():Promise.resolve(),canFinance()?loadExpenses():Promise.resolve(),loadQuality(),loadDeliveries()]);updateDashboard()}catch(e){say('No se pudo cambiar de campaña. '+help(e))}}
 $('campaignSelector').onchange=()=>selectCampaign($('campaignSelector').value);
 $('newCampaign').onclick=()=>{campId=null;populateCampaignSelector();$('ctitle').disabled=false;$('meta').disabled=false;$('cstatus').disabled=false;$('ctitle').value='';$('meta').value=200;$('cstatus').value='draft';$('saveCampaign').disabled=false;$('saveCampaign').textContent='Crear campaña';goPage('campaign')};
 $('saveCampaign').onclick=async()=>{
@@ -174,7 +193,7 @@ $('saveCampaign').onclick=async()=>{
  const row={title,goal_pieces:goal,status,updated_at:new Date().toISOString()};let error;
  if(campId){({error}=await db.from('campaigns').update(row).eq('id',campId))}
  else{const r=await db.from('campaigns').insert(row).select().single();error=r.error;if(r.data)campId=r.data.id}
- say(error?'No se pudo guardar la campaña: '+error.message:'Campaña guardada.');if(!error){await loadCampaign();await refreshCampaignData()}
+ say(error?'No se pudo guardar la campaña. '+help(error):'Campaña guardada.');if(!error){await loadCampaign();await refreshCampaignData()}
 };
 function updateDashboard(){
  const c=selectedCampaign(),items=inventoryCache,hearts=items.filter(x=>x.item_type==='heart').reduce((s,x)=>s+Number(x.quantity||0),0),squares=items.filter(x=>x.item_type==='tutito').reduce((s,x)=>s+Number(x.quantity||0),0),total=hearts+squares,goal=Math.max(1,Number(c?.goal_pieces)||200);
@@ -188,26 +207,26 @@ function updateDashboard(){
 $('login').onclick=async()=>{say('Ingresando…','loginStatus');const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){say('No se pudo iniciar sesión. Verifica tus credenciales.','loginStatus');return}await requireAdmin()};
 $('logout').onclick=async()=>{await db.auth.signOut();location.reload()};
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>goPage(b.dataset.page));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goPage(b.dataset.go));
-function goPage(name){if(['donations','expenses'].includes(name)&&!canFinance())return;if(name==='volunteers'&&!canTeam())return;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));const labels={dashboard:'Resumen general',campaign:'Campañas',inventory:'Registro de tejidos',donations:'Aportes',expenses:'Gastos',quality:'Control de calidad',deliveries:'Entregas',volunteers:'Equipo y postulaciones',alliances:'Alianzas y lana',social:'Redes sociales',design:'Diseño y archivos',tasks:'Tareas y calendario',inquiries:'Consultas',gallery:'Galería pública'};$('pageTitle').textContent=labels[name]||'Gestión'}
+function goPage(name){if(!canView(name))return;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));const labels={dashboard:'Resumen general',campaign:'Campañas',inventory:'Registro de tejidos',donations:'Aportes',expenses:'Gastos',quality:'Control de calidad',deliveries:'Entregas',volunteers:'Equipo y postulaciones',alliances:'Alianzas y lana',social:'Redes sociales',design:'Diseño y archivos',tasks:'Tareas y calendario',inquiries:'Consultas',gallery:'Galería pública'};$('pageTitle').textContent=labels[name]||'Gestión'}
 $('pieceColor').innerHTML=Object.entries(colors).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-$('addInventory').onclick=async()=>{if(!campId){say('Primero crea o selecciona una campaña.');return}const c=selectedCampaign();if(!c||c.status!=='active'){say('Solo puedes registrar tejidos en una campaña activa.');return}const qty=Number($('pieceQty').value);if(!Number.isInteger(qty)||qty<1){say('La cantidad debe ser un número entero mayor que cero.');return}const row={campaign_id:campId,item_type:$('pieceType').value,color:$('pieceColor').value,quantity:qty,registered_at:$('pieceDate').value||today(),notes:[$('pieceDonor').value.trim(),$('pieceSize').value.trim(),$('pieceNotes').value.trim()].filter(Boolean).join(' · ')||null};if(!['heart','tutito'].includes(row.item_type)){say('Solo se pueden registrar corazones y tutitos en inventario.');return}const {error}=await db.from('inventory_items').insert(row);say(error?'No se pudo registrar: '+error.message:'Tejidos registrados.');if(!error){$('pieceQty').value=1;$('pieceDonor').value=$('pieceSize').value=$('pieceNotes').value='';await loadInventory();updateDashboard()}};
+$('addInventory').onclick=async()=>{if(!campId){say('Primero crea o selecciona una campaña.');return}const c=selectedCampaign();if(!c||c.status!=='active'){say('Solo puedes registrar tejidos en una campaña activa.');return}const qty=Number($('pieceQty').value);if(!Number.isInteger(qty)||qty<1){say('La cantidad debe ser un número entero mayor que cero.');return}const row={campaign_id:campId,item_type:$('pieceType').value,color:$('pieceColor').value,quantity:qty,registered_at:$('pieceDate').value||today(),notes:[$('pieceDonor').value.trim(),$('pieceSize').value.trim(),$('pieceNotes').value.trim()].filter(Boolean).join(' · ')||null};if(!['heart','tutito'].includes(row.item_type)){say('Solo se pueden registrar corazones y tutitos en inventario.');return}const {error}=await db.from('inventory_items').insert(row);say(error?'No se pudo registrar. '+help(error):'Tejidos registrados.');if(!error){$('pieceQty').value=1;$('pieceDonor').value=$('pieceSize').value=$('pieceNotes').value='';await loadInventory();updateDashboard()}};
 async function loadInventory(){if(!campId){inventoryCache=[];renderInventory();return}const {data,error}=await db.from('inventory_items').select('*').eq('campaign_id',campId).order('registered_at',{ascending:false}).limit(500);if(error)throw error;inventoryCache=data||[];renderInventory()}
 function renderInventory(){const q=($('inventorySearch').value||'').toLowerCase(),rows=inventoryCache.filter(x=>[x.item_type,x.color,x.notes].join(' ').toLowerCase().includes(q));$('inventoryList').innerHTML=table(['Fecha','Tipo','Color','Cantidad','Notas'],rows.map(x=>[fmtDate(x.registered_at),({heart:'Corazón',tutito:'Cuadradito / tutito'})[x.item_type]||x.item_type,colors[x.color]||x.color,x.quantity,x.notes||'—']))}
 $('inventorySearch').oninput=renderInventory;$('exportInventory').onclick=()=>csvDownload('puntaditas-tejidos.csv',['Fecha','Tipo','Color','Cantidad','Notas'],inventoryCache.map(x=>[x.registered_at,x.item_type,x.color,x.quantity,x.notes]));
 $('donType').onchange=()=>{const material=$('donType').value==='materials';$('donAmount').disabled=material;$('donAmount').required=!material;$('donMethod').disabled=material;$('donDesc').placeholder=material?'Ej. 5 ovillos de lana color blanco':'Ej. aporte para compra de materiales'};
-$('addDonation').onclick=async()=>{if(!canFinance())return;if(!campId){say('Selecciona una campaña antes de registrar el aporte.');return}const c=selectedCampaign();if(!c||c.status!=='active'){say('Los aportes solo se pueden registrar en una campaña activa.');return}const type=$('donType').value,d=$('donDesc').value.trim(),amount=Number($('donAmount').value);if(!d){say('Describe el aporte.');return}if(type==='money'&&(!Number.isFinite(amount)||amount<=0)){say('Ingresa un monto mayor que cero.');return}const row={campaign_id:campId,donation_type:type,amount:type==='money'?amount:null,donation_date:$('donDate').value||today(),donor_name:$('donSource').value.trim()||null,notes:[$('donMethod').value?'Medio: '+$('donMethod').value:'',$('donReceipt').value?'Comprobante: '+$('donReceipt').value:'',type==='money'?d:''].filter(Boolean).join(' · ')||null};if(type==='materials')row.material_description=d;else row.material_description=null;const {error}=await db.from('donations').insert(row);say(error?'No se pudo guardar el aporte: '+error.message:'Aporte registrado.');if(!error){['donDesc','donAmount','donSource','donReceipt'].forEach(id=>$(id).value='');await loadDonations();updateDashboard()}};
+$('addDonation').onclick=async()=>{if(!canEdit('donations'))return;if(!campId){say('Selecciona una campaña antes de registrar el aporte.');return}const c=selectedCampaign();if(!c||c.status!=='active'){say('Los aportes solo se pueden registrar en una campaña activa.');return}const type=$('donType').value,d=$('donDesc').value.trim(),amount=Number($('donAmount').value);if(!d){say('Describe el aporte.');return}if(type==='money'&&(!Number.isFinite(amount)||amount<=0)){say('Ingresa un monto mayor que cero.');return}const row={campaign_id:campId,donation_type:type,amount:type==='money'?amount:null,donation_date:$('donDate').value||today(),donor_name:$('donSource').value.trim()||null,notes:[$('donMethod').value?'Medio: '+$('donMethod').value:'',$('donReceipt').value?'Comprobante: '+$('donReceipt').value:'',type==='money'?d:''].filter(Boolean).join(' · ')||null};if(type==='materials')row.material_description=d;else row.material_description=null;const {error}=await db.from('donations').insert(row);say(error?'No se pudo guardar el aporte. '+help(error):'Aporte registrado.');if(!error){['donDesc','donAmount','donSource','donReceipt'].forEach(id=>$(id).value='');await loadDonations();updateDashboard()}};
 async function loadDonations(){if(!campId){donationCache=[];$('donationList').innerHTML=table(['Fecha','Tipo','Descripción','Monto','Origen'],[]);return}const {data,error}=await db.from('donations').select('*').eq('campaign_id',campId).order('donation_date',{ascending:false}).limit(500);if(error)throw error;donationCache=data||[];$('donationList').innerHTML=deletable(['Fecha','Tipo','Descripción','Monto','Origen'],donationCache.map(x=>({id:x.id,name:fmtDate(x.donation_date)+' '+money(x.amount),cells:[fmtDate(x.donation_date),x.donation_type==='money'?'Monetaria':'Materiales',x.material_description||x.notes||'—',money(x.amount),x.donor_name||'—']})),'donations')}
-const deletable=(heads,rows,kind)=>rows.length?'<table><thead><tr>'+heads.map(x=>'<th>'+safe(x)+'</th>').join('')+'<th></th></tr></thead><tbody>'+rows.map(r=>'<tr>'+r.cells.map(x=>'<td>'+safe(x)+'</td>').join('')+'<td><button type="button" class="btn secondary" data-del="'+kind+'" data-id="'+safe(r.id)+'" data-name="'+safe(r.name)+'">Eliminar</button></td></tr>').join('')+'</tbody></table>':'<div class="empty">Todavía no hay registros.</div>';
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b||!canTeam()||!confirm('¿Eliminar «'+b.dataset.name+'»? No se puede deshacer.'))return;const {data,error}=await db.from(b.dataset.del).delete().eq('id',b.dataset.id).select('id');if(error||!data?.length){say('No se pudo eliminar'+(error?': '+error.message:'.'));return}say('Registro eliminado.');if(b.dataset.del==='donations'){await loadDonations();updateDashboard()}else await loadTeam()});
+const deletable=(heads,rows,kind)=>rows.length?'<table><thead><tr>'+heads.map(x=>'<th>'+safe(x)+'</th>').join('')+'<th></th></tr></thead><tbody>'+rows.map(r=>'<tr>'+r.cells.map(x=>'<td>'+safe(x)+'</td>').join('')+'<td>'+(currentRole==='admin'?'<button type="button" class="btn secondary" data-del="'+kind+'" data-id="'+safe(r.id)+'" data-name="'+safe(r.name)+'">Eliminar</button>':'')+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">Todavía no hay registros.</div>';
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b||currentRole!=='admin'||!confirm('¿Eliminar «'+b.dataset.name+'»? No se puede deshacer.'))return;const {data,error}=await db.from(b.dataset.del).delete().eq('id',b.dataset.id).select('id');if(error||!data?.length){say('No se pudo eliminar. '+help(error));return}say('Registro eliminado.');if(b.dataset.del==='donations'){await loadDonations();updateDashboard()}else await loadTeam()});
 $('exportDonations').onclick=()=>csvDownload('puntaditas-aportes.csv',['Fecha','Tipo','Descripción','Monto','Aportante'],donationCache.map(x=>[x.donation_date,x.donation_type,x.material_description||x.notes,x.amount,x.donor_name]));
-$('addExpense').onclick=async()=>{if(!canFinance())return;if(!campId){say('Selecciona una campaña antes de registrar el gasto.');return}const c=selectedCampaign(),amount=Number($('expAmount').value),description=$('expDesc').value.trim();if(!c||c.status!=='active'){say('Los gastos solo se pueden registrar en una campaña activa.');return}if(!description||!Number.isFinite(amount)||amount<=0){say('Completa una descripción y un monto mayor que cero.');return}const {error}=await db.from('expenses').insert({campaign_id:campId,amount,description,expense_date:$('expDate').value||today()});say(error?'No se pudo guardar el gasto: '+error.message:'Gasto registrado.');if(!error){$('expAmount').value=$('expDesc').value='';await loadExpenses();updateDashboard()}};
+$('addExpense').onclick=async()=>{if(!canFinance())return;if(!campId){say('Selecciona una campaña antes de registrar el gasto.');return}const c=selectedCampaign(),amount=Number($('expAmount').value),description=$('expDesc').value.trim();if(!c||c.status!=='active'){say('Los gastos solo se pueden registrar en una campaña activa.');return}if(!description||!Number.isFinite(amount)||amount<=0){say('Completa una descripción y un monto mayor que cero.');return}const {error}=await db.from('expenses').insert({campaign_id:campId,amount,description,expense_date:$('expDate').value||today()});say(error?'No se pudo guardar el gasto. '+help(error):'Gasto registrado.');if(!error){$('expAmount').value=$('expDesc').value='';await loadExpenses();updateDashboard()}};
 async function loadExpenses(){if(!campId){expenseCache=[];$('expenseList').innerHTML=table(['Fecha','Descripción','Monto'],[]);return}const {data,error}=await db.from('expenses').select('*').eq('campaign_id',campId).order('expense_date',{ascending:false}).limit(500);if(error)throw error;expenseCache=data||[];$('expenseList').innerHTML=table(['Fecha','Descripción','Monto'],expenseCache.map(x=>[fmtDate(x.expense_date),x.description,money(x.amount)]))}
 $('exportExpenses').onclick=()=>csvDownload('puntaditas-gastos.csv',['Fecha','Descripción','Monto'],expenseCache.map(x=>[x.expense_date,x.description,x.amount]));
 async function loadVolunteers(){const {data,error}=await db.from('volunteer_applications').select('*').order('created_at',{ascending:false}).limit(200);if(error)throw error;newApplicationsCount=(data||[]).filter(x=>(x.status||'pending')==='pending').length;const st={pending:'Pendiente',contacted:'Contactada',accepted:'Aceptada',rejected:'Rechazada'};$('volunteerList').innerHTML=table(['Fecha','Nombre','Contacto','Interés','Mensaje','Estado'],(data||[]).map(x=>[fmtDate((x.created_at||'').slice(0,10)),x.full_name,x.email||x.phone||'—',x.participation_type||'—',x.message||'—',st[x.status]||x.status||'Pendiente']))}
 
 /* ---------- Alianzas (public.alliances) ---------- */
 async function loadAlliances(){const {data,error}=await db.from('alliances').select('*').order('created_at',{ascending:false}).limit(200);if(error){listError('allianceList',error);return} $('allianceList').innerHTML=table(['Organización','Tipo','Contacto','Estado','Seguimiento','Notas'],(data||[]).map(x=>[x.name,x.kind,x.contact,x.status,fmtDate(x.next_follow_up),x.notes]))}
-$('saveAlliance').onclick=async()=>{if(!canTeam())return;const name=$('allianceName').value.trim();if(!name){say('Ingresa el nombre de la organización o contacto.');return}const owner=$('allianceOwner').value.trim();const notes=[owner?'Responsable: '+owner:'',$('allianceNotes').value.trim()].filter(Boolean).join(' · ')||null;const row={name,kind:$('allianceType').value,contact:$('allianceContact').value.trim()||null,status:$('allianceStatus').value,next_follow_up:$('allianceFollow').value||null,notes};const {error}=await db.from('alliances').insert(row);say(error?'No se pudo guardar la alianza: '+error.message:'Alianza guardada.');if(!error){['allianceName','allianceContact','allianceOwner','allianceNotes'].forEach(id=>$(id).value='');await loadAlliances()}};
+$('saveAlliance').onclick=async()=>{if(!canEdit('alliances'))return;const name=$('allianceName').value.trim();if(!name){say('Ingresa el nombre de la organización o contacto.');return}const owner=$('allianceOwner').value.trim();const notes=[owner?'Responsable: '+owner:'',$('allianceNotes').value.trim()].filter(Boolean).join(' · ')||null;const row={name,kind:$('allianceType').value,contact:$('allianceContact').value.trim()||null,status:$('allianceStatus').value,next_follow_up:$('allianceFollow').value||null,notes};const {error}=await db.from('alliances').insert(row);say(error?'No se pudo guardar la alianza. '+help(error):'Alianza guardada.');if(!error){['allianceName','allianceContact','allianceOwner','allianceNotes'].forEach(id=>$(id).value='');await loadAlliances()}};
 
 /* ---------- Tareas (public.tasks) ---------- */
 // Zoho entrega 20270102, 20270102T120000, ...Z o ...-0300; se muestra siempre en hora de Chile.
@@ -215,6 +234,7 @@ function zohoWhen(event){const raw=String(event.dateandtime?.start||event.start|
 const pad=n=>String(n).padStart(2,'0');
 let calMonth=today().slice(0,7),calSelected=today(),calEvents=[],calRequest=0;
 function eventDays(e){const first=e.when.date;if(!first)return [];const end=zohoWhen({dateandtime:{start:e.dateandtime?.end||e.end||''},isallday:e.isallday});let last=end.date||first;const days=[];const d=new Date(first+'T12:00:00Z');if(end.time==='00:00'&&last>first){const p=new Date(last+'T12:00:00Z');p.setUTCDate(p.getUTCDate()-1);last=p.toISOString().slice(0,10)}do{days.push(d.toISOString().slice(0,10));d.setUTCDate(d.getUTCDate()+1)}while(d.toISOString().slice(0,10)<=last&&days.length<62);return days}
+function renderToday(list){$('todayEvents').innerHTML=list.length?'<ul>'+list.map(e=>'<li><strong>'+safe(e.when.time)+'</strong> · '+safe(e.title||'Sin título')+'</li>').join('')+'</ul>':'<p>No hay actividades para hoy.</p>'}
 function renderCalendar(){
  const [y,m]=calMonth.split('-').map(Number);
  $('calTitle').textContent=new Date(y,m-1,1).toLocaleDateString('es-CL',{month:'long',year:'numeric'});
@@ -232,15 +252,16 @@ async function loadZohoCalendar(){
  const request=++calRequest,month=calMonth;renderCalendar();
  const {data:state,error:stateError}=await db.functions.invoke('zoho-calendar',{body:{action:'status'}});
  if(request!==calRequest)return;
- if(stateError){status.textContent='No se pudo consultar la conexión de Zoho: '+(stateError.message||stateError);return}
+ if(stateError){$('todayEvents').textContent='No se pudo cargar la agenda de hoy. '+help(stateError);status.textContent='No se pudo consultar el calendario. '+help(stateError);return}
  $('zohoConnect').classList.toggle('hidden',!!state?.connected||currentRole!=='admin');
- if(!state?.connected){status.textContent=state?.message||'Falta autorizar Zoho Calendar.';return}
+ if(!state?.connected){$('todayEvents').textContent='El calendario no está conectado. Avisa a coordinación.';status.textContent=state?.message||'Falta autorizar Zoho Calendar.';return}
  const [y,m]=month.split('-').map(Number),next=new Date(Date.UTC(y,m,1)).toISOString().slice(0,10);
  const {data,error}=await db.functions.invoke('zoho-calendar',{body:{action:'list',start:month.replace('-','')+'01',end:next.replace(/-/g,'')}});
  if(request!==calRequest)return;
- if(error||data?.error){status.textContent='No se pudo sincronizar: '+(data?.error||error?.message||'error desconocido');return}
+ if(error||data?.error){$('todayEvents').textContent='No se pudo cargar la agenda de hoy. '+help(data?.error||error);status.textContent='No se pudo actualizar el calendario. '+help(data?.error||error);return}
  calEvents=(data.events||[]).map(e=>({...e,when:zohoWhen(e)})).sort((a,b)=>(a.when.date+a.when.time).localeCompare(b.when.date+b.when.time));
  status.textContent='Conectado con el calendario del grupo contacto · se actualiza cada minuto.';
+ if(month===today().slice(0,7))renderToday(calEvents.filter(e=>eventDays(e).includes(today())));
  renderCalendar();
 }
 function moveMonth(step){const [y,m]=calMonth.split('-').map(Number),d=new Date(Date.UTC(y,m-1+step,1));calMonth=d.toISOString().slice(0,7);calSelected=calMonth===today().slice(0,7)?today():calMonth+'-01';calEvents=[];loadZohoCalendar()}
@@ -249,8 +270,8 @@ $('calNext').onclick=()=>moveMonth(1);
 $('zohoCalendarList').onclick=e=>{const b=e.target.closest('[data-day]');if(b){calSelected=b.dataset.day;$('evDate').value=calSelected;renderCalendar()}};
 $('refreshZohoCalendar').onclick=()=>loadZohoCalendar();
 setTimeout(()=>startZohoCalendarRefresh(),0);
-$('saveZohoConnect').onclick=async()=>{const ids=['zohoClientId','zohoClientSecret','zohoCode'];const [client_id,client_secret,code]=ids.map(id=>$(id).value.trim());if(!client_id||!client_secret||!code){say('Completa los tres datos de Zoho.');return}const {data,error}=await db.functions.invoke('zoho-calendar',{body:{action:'connect',client_id,client_secret,code}});if(error||data?.error){say('No se pudo conectar Zoho: '+(data?.error||error.message));return}ids.forEach(id=>$(id).value='');say('Zoho Calendar conectado.');await loadZohoCalendar()};
-$('saveEvent').onclick=async()=>{if(!canTeam())return;const title=$('evTitle').value.trim(),date=$('evDate').value,start=$('evStart').value,end=$('evEnd').value;if(!title||!date){say('Escribe el título y la fecha.','evStatus');return}if((start||end)&&!(start&&end&&end>start)){say('Completa ambas horas; el término debe ser posterior al inicio.','evStatus');return}const button=$('saveEvent');button.disabled=true;say('Guardando…','evStatus');const {data,error}=await db.functions.invoke('zoho-calendar',{body:{action:'create',title,type:$('evType').value,who:$('evOwner').value.trim(),date,start,end}});button.disabled=false;if(error||data?.error||!data?.ok){say('No se pudo guardar el evento: '+(data?.error||error?.message||'Zoho no está conectado.'),'evStatus');return}say('Evento añadido.','evStatus');['evTitle','evOwner','evStart','evEnd'].forEach(id=>$(id).value='');calMonth=date.slice(0,7);calSelected=date;await loadZohoCalendar()};
+$('saveZohoConnect').onclick=async()=>{const ids=['zohoClientId','zohoClientSecret','zohoCode'];const [client_id,client_secret,code]=ids.map(id=>$(id).value.trim());if(!client_id||!client_secret||!code){say('Completa los tres datos de Zoho.');return}const {data,error}=await db.functions.invoke('zoho-calendar',{body:{action:'connect',client_id,client_secret,code}});if(error||data?.error){say('No se pudo conectar Zoho. Genera un código nuevo e inténtalo otra vez. Detalle: '+(data?.error||error.message));return}ids.forEach(id=>$(id).value='');say('Zoho Calendar conectado.');await loadZohoCalendar()};
+$('saveEvent').onclick=async()=>{if(!canTeam())return;const title=$('evTitle').value.trim(),date=$('evDate').value,start=$('evStart').value,end=$('evEnd').value;if(!title||!date){say('Escribe el título y la fecha.','evStatus');return}if((start||end)&&!(start&&end&&end>start)){say('Completa ambas horas; el término debe ser posterior al inicio.','evStatus');return}const button=$('saveEvent');button.disabled=true;say('Guardando…','evStatus');const {data,error}=await db.functions.invoke('zoho-calendar',{body:{action:'create',title,type:$('evType').value,who:$('evOwner').value.trim(),date,start,end}});button.disabled=false;if(error||data?.error||!data?.ok){say('No se pudo guardar el evento. '+help(data?.error||error),'evStatus');return}say('Evento añadido.','evStatus');['evTitle','evOwner','evStart','evEnd'].forEach(id=>$(id).value='');calMonth=date.slice(0,7);calSelected=date;await loadZohoCalendar()};
 let zohoCalendarRefreshTimer=null;
 function startZohoCalendarRefresh(){if(zohoCalendarRefreshTimer)clearInterval(zohoCalendarRefreshTimer);zohoCalendarRefreshTimer=setInterval(()=>{if(document.visibilityState==='visible'&&$('page-tasks')?.classList.contains('active'))loadZohoCalendar()},60000)}
 
@@ -268,7 +289,7 @@ $('saveQuality').onclick=async()=>{
  if(!item){say('Indica la pieza o lote revisado.');return}
  const row={campaign_id:campId||null,item_ref:item,status:$('qualityStatus').value,reviewer:$('qualityReviewer').value.trim()||null,comment:$('qualityComment').value.trim()||null};
  const {error}=await db.from('quality_reviews').insert(row);
- say(error?'No se pudo guardar la revisión: '+error.message:'Revisión guardada.');
+ say(error?'No se pudo guardar la revisión. '+help(error):'Revisión guardada.');
  if(!error){['qualityItem','qualityComment'].forEach(id=>$(id).value='');await loadQuality()}
 };
 
@@ -287,7 +308,7 @@ $('saveDelivery').onclick=async()=>{
  if(qty!==null&&(!Number.isInteger(qty)||qty<0)){say('La cantidad de piezas debe ser un número entero.');return}
  const row={campaign_id:campId||null,title,delivery_date:$('deliveryDate').value||null,place:$('deliveryPlace').value.trim()||null,quantity:qty,link:$('deliveryLink').value.trim()||null,notes:$('deliveryNotes').value.trim()||null};
  const {error}=await db.from('deliveries').insert(row);
- say(error?'No se pudo registrar la entrega: '+error.message:'Entrega registrada.');
+ say(error?'No se pudo registrar la entrega. '+help(error):'Entrega registrada.');
  if(!error){['deliveryTitle','deliveryPlace','deliveryQty','deliveryLink','deliveryNotes'].forEach(id=>$(id).value='');await loadDeliveries()}
 };
 
@@ -306,7 +327,7 @@ $('saveTeam').onclick=async()=>{
  if(hours!==null&&(!Number.isInteger(hours)||hours<0||hours>80)){say('Las horas semanales deben estar entre 0 y 80.');return}
  const row={name,contact:$('teamContact').value.trim()||null,role:$('teamRole').value,weekly_hours:hours,since:$('teamSince').value||null,status:$('teamStatus').value};
  const {error}=await db.from('team_members').insert(row);
- say(error?'No se pudo guardar al integrante: '+error.message:'Integrante guardada.');
+ say(error?'No se pudo guardar al integrante. '+help(error):'Integrante guardada.');
  if(!error){['teamName','teamContact','teamHours'].forEach(id=>$(id).value='');await loadTeam()}
 };
 
@@ -322,7 +343,7 @@ $('saveSocial').onclick=async()=>{
  if(!title){say('Escribe el título de la publicación.');return}
  const row={title,planned_date:$('socialDate').value||null,status:$('socialStatus').value,owner:$('socialOwner').value.trim()||null,copy:$('socialCopy').value.trim()||null};
  const {error}=await db.from('social_posts').insert(row);
- say(error?'No se pudo guardar la publicación: '+error.message:'Publicación guardada.');
+ say(error?'No se pudo guardar la publicación. '+help(error):'Publicación guardada.');
  if(!error){['socialTitle','socialOwner','socialCopy'].forEach(id=>$(id).value='');await loadSocial()}
 };
 
